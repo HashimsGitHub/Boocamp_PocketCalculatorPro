@@ -21,6 +21,7 @@ calculations.py        # Formula registry and calculation engine
 visualizations.py      # Matplotlib and Plotly figure builders
 requirements.txt       # Pinned dependencies
 README.md              # Setup and deployment
+EXTENDING.md           # Guide for students extending the app with a coding agent
 .gitignore             # Keep caches and secrets out of Git
 .streamlit/config.toml # Forces the black theme regardless of phone light/dark mode
 tests/
@@ -86,6 +87,9 @@ Tests validate:
 - All 118 formulas, known answers, invalid inputs and every plot type in the calculation engine.
 
 ## For students: extend using AI vibe coding
+
+See [EXTENDING.md](EXTENDING.md) for ready-to-paste coding-agent prompts (new 3D shapes, formulas, keys and styling).
+
 
 1. Add one formula to [calculations.py](/workspaces/Boocamp_PocketCalculatorPro/calculations.py); define its inputs, units, equation, and return value.
 2. Add a known-answer case to [tests/test_calculations.py](/workspaces/Boocamp_PocketCalculatorPro/tests/test_calculations.py) and run the suite.
