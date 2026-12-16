@@ -175,18 +175,9 @@ DEVICE_CSS = """
     box-shadow: 0 22px 50px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.14);
     max-width: 27rem;
     margin: 0 auto;
-    flex: 0 0 auto !important;
-    height: calc(100dvh - 7rem) !important;
-    min-height: 28rem;
-    display: flex !important; flex-direction: column !important; gap: 0.6rem !important; overflow: hidden;
+    gap: 0.6rem !important;
 }
-/* Top half: the screen. Bottom half: keys that scroll on their own. */
-.st-key-device [data-testid="stLayoutWrapper"]:has(> [class*="st-key-lcd"]) { flex: 0 0 auto; }
-.st-key-device [data-testid="stLayoutWrapper"]:has(> .st-key-keys) {
-    flex: 1 1 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
-    padding: 0.2rem 0.1rem 0.4rem; scrollbar-width: none;
-}
-.st-key-device [data-testid="stLayoutWrapper"]:has(> .st-key-keys)::-webkit-scrollbar { display: none; }
+/* Normal page flow: the screen sits above the keys and the whole page scrolls. */
 
 /* The screen: a dark, glossy display with a bezel */
 [class*="st-key-lcd"] {
