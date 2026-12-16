@@ -234,10 +234,9 @@ DEVICE_CSS = """
 .st-key-device [data-testid="stColumn"] { min-width: 0 !important; width: auto !important; flex: 1 1 0 !important; }
 .st-key-device [data-testid="stVerticalBlock"] { gap: 0.45rem; }
 
-/* Deck tabs on the dark body */
-.st-key-device [data-baseweb="tab-list"] { gap: 0.2rem; }
-.st-key-device [data-baseweb="tab"] p { color: #aab2bd; font-weight: 600; }
-.st-key-device [data-baseweb="tab"][aria-selected="true"] p { color: #ffffff; }
+/* Function-key group selector */
+.st-key-deck { margin-top: 0.3rem; }
+.st-key-deck label p { color: #cbd5e1; font-weight: 600; }
 
 /* Keycaps (scoped so number-input steppers etc. are untouched) */
 :is([class*="st-key-num-"], [class*="st-key-op-"], [class*="st-key-fn-"], [class*="st-key-prog-"],
@@ -273,6 +272,13 @@ DEVICE_CSS = """
 [class*="st-key-prog-phys-"] { --cap: #8b5cf6; --cap-edge: #5b21b6; --cap-text: #ffffff; }
 [class*="st-key-prog-viz-"]  { --cap: #ec4899; --cap-edge: #9d174d; --cap-text: #ffffff; }
 .st-key-close-prog button { height: 2rem; border-radius: 0.5rem; }
+[class*="st-key-field-"] button {
+    min-height: 2.4rem; height: auto; padding: 0.3rem 0.7rem; border-radius: 0.6rem;
+    border: 1px solid #c3c9d2; background: #ffffff; color: #20232a; justify-content: flex-start;
+}
+[class*="st-key-field-"] button p { font-size: 0.9rem; text-align: left; }
+[class*="st-key-field-on-"] button { border: 2px solid #0ea5e9; background: #e0f2fe; }
+.lcd-bad { color: #fca5a5; text-shadow: none; font-size: 0.8rem !important; }
 .st-key-panel [data-testid="stColumn"]:first-child { flex: 1 1 0 !important; }
 .st-key-panel [data-testid="stColumn"]:last-child { flex: 0 0 3rem !important; }
 </style>

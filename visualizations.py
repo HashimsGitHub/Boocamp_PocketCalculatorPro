@@ -12,7 +12,7 @@ from calculations import G, cos, sin, pos, series, projectile
 PLOT_LOCK = RLock()
 PLOT_OPTIONS = [
     "Sine, cosine and tangent", "Trigonometric surface", "Paraboloid",
-    "Gaussian", "Sphere", "Cone", "Cylinder", "3D projectile",
+    "Gaussian", "Ripple", "Saddle", "Peaks", "Torus", "Sphere", "Cone", "Cylinder", "3D projectile",
 ]
 
 def canvas(title,xlabel='',ylabel=''):
@@ -96,6 +96,14 @@ def surface(kind='Trigonometric surface',scale=1,frequency=1,interactive=True):
     if kind=='Trigonometric surface': Z=scale*np.sin(frequency*X)*np.cos(frequency*Y)
     elif kind=='Paraboloid': Z=scale*(X**2+Y**2)
     elif kind=='Gaussian': Z=scale*np.exp(-frequency*(X**2+Y**2))
+    elif kind=='Ripple':
+        r=np.hypot(X,Y); Z=scale*np.cos(2*frequency*r)*np.exp(-.25*r)
+    elif kind=='Saddle': Z=scale*(X**2-Y**2)/3
+    elif kind=='Peaks':
+        Z=scale*(3*(1-X)**2*np.exp(-X**2-(Y+1)**2)-10*(X/5-X**3-Y**5)*np.exp(-X**2-Y**2)-np.exp(-(X+1)**2-Y**2)/3)/3
+    elif kind=='Torus':
+        u,w=np.meshgrid(np.linspace(0,2*m.pi,96),np.linspace(0,2*m.pi,64))
+        X=(2*scale+.8*scale*np.cos(w))*np.cos(u); Y=(2*scale+.8*scale*np.cos(w))*np.sin(u); Z=.8*scale*np.sin(w)
     elif kind in ('Sphere','Cone','Cylinder'):
         u,w=np.meshgrid(np.linspace(0,2*m.pi,72),np.linspace(0,1,48))
         if kind=='Sphere':
@@ -106,7 +114,7 @@ def surface(kind='Trigonometric surface',scale=1,frequency=1,interactive=True):
             X=scale*np.cos(u); Y=scale*np.sin(u); Z=scale*2*w
     else: raise ValueError('Unknown surface.')
     if interactive and go is not None:
-        fig=go.Figure(go.Surface(x=X,y=Y,z=Z,colorscale='Turbo'))
+        fig=go.Figure(go.Surface(x=X,y=Y,z=Z,colorscale='Turbo',lighting=dict(ambient=.65,diffuse=.6,specular=.08,roughness=.8,fresnel=.05),contours=dict(z=dict(show=True,usecolormap=True,project_z=True))))
         fig.update_layout(title=kind,autosize=True,height=420,margin=dict(l=0,r=0,t=45,b=0),scene=dict(aspectmode='data',xaxis_title='x',yaxis_title='y',zaxis_title='z'))
     else:
         fig=plt.figure(figsize=(6,4)); ax=fig.add_subplot(projection='3d'); ax.plot_surface(X,Y,Z,cmap='turbo'); ax.set(title=kind,xlabel='x',ylabel='y',zlabel='z')

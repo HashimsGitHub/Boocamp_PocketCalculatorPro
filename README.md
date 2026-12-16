@@ -1,26 +1,21 @@
 # STEM Pocket Lab
 
-A mobile-first scientific calculator and visualization lab for high-school students, with a **gallery-first interface** that feels like a next-generation graphing calculator.
+A mobile-first handheld scientific calculator for high-school students. The top half of the device is a dark display that shows results, graphs and colourful 3D visuals; the bottom half is the keypad. Every input is typed on the keypad.
 
 ## Features
 
-- **Gallery-first architecture**: 16 curated examples organized by category (Physics, Algebra, Trigonometry, Electricity, Waves, etc.), each with a live preview plot visible before you tap.
-- **Live graph updates**: Change input values and see the graph update instantly—no "Calculate" button needed. Feels like Desmos or a TI-84.
-- **118 calculations** across seven subjects (trigonometry, algebra and geometry, mechanics, electricity/waves/optics, thermal physics/chemistry, statistics/probability and optional calculus).
-- **Eight visualization types**: sine/cosine/tangent, trigonometric surface, paraboloid, Gaussian, sphere, cone, cylinder, and 3D projectile, all interactive.
-- **Full calculator registry**: Switch to "Browse all" mode to explore all 118 formulas with traditional dropdown menus.
-- **Mobile-optimized**: Responsive Streamlit layout (2 columns on desktop → 1 on mobile), no horizontal scrolling.
-- **Calculator home screen**: opens as a handheld scientific calculator (sin/cos/tan, ln/log, √, π, e, Ans, Deg/Rad). A dark display stays pinned while you scroll and doubles as a screen for live math and physics visuals.
-- **Function keys**: Math (quadratics, trig, calculus, statistics), Physics (projectile, SUVAT, F=ma, Ohm, waves, gas law) and 3D keys (surfaces, sphere, cone, cylinder, 3D projectile). Tap a key, adjust its inputs and watch the screen update; "Use result as Ans" sends the result back to the keypad.
-- **Native widgets, minimal CSS, no JavaScript**: every control is a native Streamlit widget. The only custom styling is one CSS block in `keypad.py` (targeting `st-key-<key>` classes) that gives the Calculator page its device look.
+- **Scientific keypad**: sin/cos/tan, ln/log, √, ^, π, e, Ans, brackets, Deg/Rad. Brackets close automatically and `2π` or `3(4+1)` multiply implicitly.
+- **Function keys**: Math (quadratics, linear and simultaneous equations, trig, right triangle, integral, tangent line, mean, regression), Physics (projectile, SUVAT, Ohm's law) and 3D (surface, ripple, saddle, peaks, torus, paraboloid, Gaussian, sphere, cone, cylinder, 3D projectile). Each opens on the display with a live graph.
+- **Keypad-only input**: opening a function lists its inputs. Type a value or an expression (for example `90−30`) and press `=` to confirm and move to the next input. The graph updates while you type, and the last `=` hands the result to `Ans`. Tap an input to select it again.
+- **Interactive 3D**: drag to rotate and pinch to zoom the colourful Plotly surfaces.
+- **Native widgets, minimal CSS, no JavaScript**: every control is a native Streamlit widget. The only custom styling is one CSS block in `keypad.py` (targeting `st-key-<key>` classes) that gives the page its device look.
 - **No backend required**: No database, secrets, account registration, or API keys.
 
 ## Repository layout
 
 ```text
-app.py                 # Native Streamlit application (entry point)
-examples.py            # 16 curated examples organized by category
-keypad.py              # Safe expression evaluator + Calculator-page CSS
+app.py                 # Streamlit application (entry point): keypad, display, programs
+keypad.py              # Safe expression evaluator + device CSS
 programs.py            # Function-key definitions (math, physics, 3D)
 calculations.py        # Formula registry and calculation engine
 visualizations.py      # Matplotlib and Plotly figure builders
@@ -29,8 +24,7 @@ README.md              # Setup and deployment
 .gitignore             # Keep caches and secrets out of Git
 tests/
   test_calculations.py # Formula regression and chart tests
-  test_app.py          # Streamlit AppTest interactions
-  test_keypad.py       # Expression evaluator and keypad flow
+  test_keypad.py       # Expression evaluator and keypad/program flow
 ```
 
 ## Run on your own computer
@@ -70,12 +64,10 @@ This version is a responsive, online web application hosted by Streamlit. You ca
 
 ### Mobile testing checklist
 
-- Open the app in mobile portrait mode and switch between Calculate / Visualize / Learn.
-- Select one formula from each subject and enter values.
-- Calculate sine 30° (expected 0.5); check tangent 90° shows an input error.
-- Change formula, verify old answers do not remain visible.
-- Select each 3D plot; drag to rotate and pinch to zoom.
-- If WebGL is slow or unsupported, select Use static 3D preview; move the view sliders.
+- Open the app in portrait mode; the display should sit above the keypad and the keys should scroll on their own.
+- Calculate `sin(30)` in Deg mode (expected 0.5) and `1÷0` (expected an error on the display).
+- Open each function key, type its inputs with the keypad and press `=`; check the graph on the display updates.
+- Open each 3D key; drag to rotate and pinch to zoom.
 - Verify there is no horizontal page scrolling on your device.
 
 ## Regression tests
@@ -87,36 +79,17 @@ python -m unittest discover -s tests -v
 ```
 
 Tests validate:
-- Gallery loads and displays 16+ example cards with preview plots.
-- Each example can be opened successfully and shows live calculations.
-- Example inputs update results without a form-submit step.
-- Browse all mode lists all 118 formulas and allows form submission.
-- Visualization gallery and Learning page load correctly.
-- Back button returns to gallery without errors.
-- All subjects, formulas, and input types work as expected.
+- The expression evaluator (precedence, functions, Deg/Rad, implicit multiplication, errors, rejection of Python syntax).
+- Keypad calculations, `Ans` chaining and error handling.
+- Every function key opens and runs with keypad-only input, including validation and comma-separated lists.
+- All 118 formulas, known answers, invalid inputs and every plot type in the calculation engine.
 
 ## For students: extend using AI vibe coding
 
 1. Add one formula to [calculations.py](/workspaces/Boocamp_PocketCalculatorPro/calculations.py); define its inputs, units, equation, and return value.
 2. Add a known-answer case to [tests/test_calculations.py](/workspaces/Boocamp_PocketCalculatorPro/tests/test_calculations.py) and run the suite.
-3. The formula automatically appears in the calculator menu because [app.py](/workspaces/Boocamp_PocketCalculatorPro/app.py) reads the registry.
-4. **Optional**: Add a **curated example** to [examples.py](/workspaces/Boocamp_PocketCalculatorPro/examples.py) so your formula appears in the gallery. Include a meaningful title, subtitle, and input values that show why the formula matters (e.g., "30-60-90 triangle" for right triangle solver).
-5. **Optional**: Add a graph to [visualizations.py](/workspaces/Boocamp_PocketCalculatorPro/visualizations.py) to help explain the concept. Register it in the formula's `plot=` field in [calculations.py](/workspaces/Boocamp_PocketCalculatorPro/calculations.py).
-6. Commit and push to GitHub. Keep [app.py](/workspaces/Boocamp_PocketCalculatorPro/app.py) native: use Streamlit widgets for every interactive control, and keep custom CSS confined to `keypad.py`.
+3. Give it a plot in [visualizations.py](/workspaces/Boocamp_PocketCalculatorPro/visualizations.py) and register it in the formula's `plot=` field.
+4. Add a function key for it in [programs.py](/workspaces/Boocamp_PocketCalculatorPro/programs.py). Its inputs come from the formula's fields and are typed on the keypad.
+5. Commit and push to GitHub. Keep [app.py](/workspaces/Boocamp_PocketCalculatorPro/app.py) native: use Streamlit widgets for every interactive control, and keep custom CSS confined to `keypad.py`.
 
 The formulas use simplified high-school scientific models. Check the units and assumptions for each calculation; this is a learning tool, not professional engineering software.
-
-## Gallery examples
-
-The 16 curated examples cover high-value concepts:
-
-| Category | Examples |
-|----------|----------|
-| **Physics** | Projectile motion at 30°, 45°, 60°; kinetic energy; wave frequency; Ohm's law |
-| **Algebra** | Quadratic roots and discriminant; simultaneous equations; arithmetic/geometric sequences |
-| **Trigonometry** | sin 30°; tan 45°; right triangle solver with angles; unit circle identities |
-| **Geometry** | Cylinder, sphere, and right triangle volume/area |
-| **Electricity & Waves** | Ohm's law voltage and current; AC wave (50 Hz); wavelength (sound) |
-| **Statistics** | Mean, median, mode from a dataset |
-
-Each example has a **live preview plot** so users see the output before modifying anything. This "see before you calculate" design is what makes STEM Pocket Lab feel like a real graphing calculator, not a web form.
