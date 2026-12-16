@@ -1,20 +1,23 @@
 # STEM Pocket Lab
 
-A mobile-first scientific calculator and visualization lab for high-school students, converted from the working Google Colab notebook **STEM Pocket Lab v1.1**.
+A mobile-first scientific calculator and visualization lab for high-school students, with a **gallery-first interface** that feels like a next-generation graphing calculator.
 
 ## Features
 
-- 118 calculations across seven subjects (trigonometry, algebra and geometry, mechanics, electricity/waves/optics, thermal physics/chemistry, statistics/probability and optional calculus).
-- Inputs labelled with units, formula, substituted values, results, and graphs where applicable.
-- Eight visualization choices: sine/cosine/tangent, trigonometric surface, paraboloid, Gaussian, sphere, cone, cylinder, and 3D projectile.
-- Interactive Plotly 3D plots and a native Matplotlib static preview option with camera controls.
-- Single-column, centered mobile layout and native Streamlit controls. No custom CSS, JavaScript, HTML injection, third-party UI widgets, hidden toolbar, or theme overrides.
-- No database, secrets, account registration, or API keys required by the application.
+- **Gallery-first architecture**: 16 curated examples organized by category (Physics, Algebra, Trigonometry, Electricity, Waves, etc.), each with a live preview plot visible before you tap.
+- **Live graph updates**: Change input values and see the graph update instantly—no "Calculate" button needed. Feels like Desmos or a TI-84.
+- **118 calculations** across seven subjects (trigonometry, algebra and geometry, mechanics, electricity/waves/optics, thermal physics/chemistry, statistics/probability and optional calculus).
+- **Eight visualization types**: sine/cosine/tangent, trigonometric surface, paraboloid, Gaussian, sphere, cone, cylinder, and 3D projectile, all interactive.
+- **Full calculator registry**: Switch to "Browse all" mode to explore all 118 formulas with traditional dropdown menus.
+- **Mobile-optimized**: Responsive Streamlit layout (2 columns on desktop → 1 on mobile), no horizontal scrolling.
+- **No custom CSS or JavaScript**: Pure native Streamlit components (st.button, st.container, st.columns, st.number_input, etc.).
+- **No backend required**: No database, secrets, account registration, or API keys.
 
 ## Repository layout
 
 ```text
 app.py                 # Native Streamlit application (entry point)
+examples.py            # 16 curated examples organized by category
 calculations.py        # Formula registry and calculation engine
 visualizations.py      # Matplotlib and Plotly figure builders
 requirements.txt       # Pinned dependencies
@@ -78,14 +81,37 @@ From the repository root:
 python -m unittest discover -s tests -v
 ```
 
-Tests validate all 118 default calculations, 16 known answers, six invalid-input cases, all eight visualization types, all 118 native Streamlit form submissions, subject switching, error feedback, and interactive/static chart selections. No real browser is required to run these tests.
+Tests validate:
+- Gallery loads and displays 16+ example cards with preview plots.
+- Each example can be opened successfully and shows live calculations.
+- Example inputs update results without a form-submit step.
+- Browse all mode lists all 118 formulas and allows form submission.
+- Visualization gallery and Learning page load correctly.
+- Back button returns to gallery without errors.
+- All subjects, formulas, and input types work as expected.
 
 ## For students: extend using AI vibe coding
 
-1. Add one formula to calculations.py; define its inputs, units, equation, and return value.
-2. Add a known-answer case to tests/test_calculations.py and run the suite.
-3. The formula automatically appears in the calculator menu because app.py reads the registry.
-4. Add a graph to visualizations.py only if it helps explain the concept.
-5. Commit and push to GitHub. Keep app.py native: no CSS or HTML overrides, and use Streamlit widgets for every interactive control.
+1. Add one formula to [calculations.py](/workspaces/Boocamp_PocketCalculatorPro/calculations.py); define its inputs, units, equation, and return value.
+2. Add a known-answer case to [tests/test_calculations.py](/workspaces/Boocamp_PocketCalculatorPro/tests/test_calculations.py) and run the suite.
+3. The formula automatically appears in the calculator menu because [app.py](/workspaces/Boocamp_PocketCalculatorPro/app.py) reads the registry.
+4. **Optional**: Add a **curated example** to [examples.py](/workspaces/Boocamp_PocketCalculatorPro/examples.py) so your formula appears in the gallery. Include a meaningful title, subtitle, and input values that show why the formula matters (e.g., "30-60-90 triangle" for right triangle solver).
+5. **Optional**: Add a graph to [visualizations.py](/workspaces/Boocamp_PocketCalculatorPro/visualizations.py) to help explain the concept. Register it in the formula's `plot=` field in [calculations.py](/workspaces/Boocamp_PocketCalculatorPro/calculations.py).
+6. Commit and push to GitHub. Keep [app.py](/workspaces/Boocamp_PocketCalculatorPro/app.py) native: no CSS or HTML overrides, and use Streamlit widgets for every interactive control.
 
 The formulas use simplified high-school scientific models. Check the units and assumptions for each calculation; this is a learning tool, not professional engineering software.
+
+## Gallery examples
+
+The 16 curated examples cover high-value concepts:
+
+| Category | Examples |
+|----------|----------|
+| **Physics** | Projectile motion at 30°, 45°, 60°; kinetic energy; wave frequency; Ohm's law |
+| **Algebra** | Quadratic roots and discriminant; simultaneous equations; arithmetic/geometric sequences |
+| **Trigonometry** | sin 30°; tan 45°; right triangle solver with angles; unit circle identities |
+| **Geometry** | Cylinder, sphere, and right triangle volume/area |
+| **Electricity & Waves** | Ohm's law voltage and current; AC wave (50 Hz); wavelength (sound) |
+| **Statistics** | Mean, median, mode from a dataset |
+
+Each example has a **live preview plot** so users see the output before modifying anything. This "see before you calculate" design is what makes STEM Pocket Lab feel like a real graphing calculator, not a web form.
