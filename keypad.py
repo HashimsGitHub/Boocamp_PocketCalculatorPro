@@ -180,6 +180,24 @@ html, body, .stApp, [data-testid="stHeader"] { background: #000000 !important; c
 }
 /* Normal page flow: the screen sits above the keys and the whole page scrolls. */
 
+/* Brand plate above the screen, like a real calculator */
+.brand { display: flex; align-items: baseline; justify-content: space-between; gap: 0.5rem; padding: 0.1rem 0.35rem 0.45rem; white-space: nowrap; line-height: 1.2; }
+.brand-name {
+    font: 800 1.05rem ui-monospace, Menlo, Consolas, monospace; letter-spacing: .08em;
+    background: linear-gradient(90deg, #67e8f9, #a78bfa 55%, #f472b6);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 0 6px rgba(125,211,252,.45));
+}
+.brand-tag { font: 600 0.58rem ui-monospace, Menlo, Consolas, monospace; letter-spacing: .16em; text-transform: uppercase; color: #94a3b8; overflow: hidden; text-overflow: ellipsis; }
+
+/* Footer under the device */
+.app-footer {
+    max-width: 27rem; margin: 1rem auto 0; text-align: center; line-height: 1.6;
+    font: 0.72rem ui-monospace, Menlo, Consolas, monospace; color: #94a3b8;
+}
+.app-footer b { color: #7dd3fc; }
+.app-footer span { color: #64748b; }
+
 /* The screen: a dark, glossy display with a bezel */
 [class*="st-key-lcd"] {
     background: radial-gradient(120% 90% at 20% 0%, #101a26 0%, #05070a 60%);

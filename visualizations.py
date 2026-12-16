@@ -123,7 +123,7 @@ def projectile_3d(speed=20,elevation=45,azimuth=35,interactive=True):
     values=projectile(speed,elevation); t=np.linspace(0,values['flight time (s)'],120)
     d=speed*cos(elevation)*t; X=d*cos(azimuth); Y=d*sin(azimuth); Z=speed*sin(elevation)*t-.5*G*t*t
     if interactive and go is not None:
-        fig=go.Figure(go.Scatter3d(x=X,y=Y,z=Z,mode='lines',line=dict(width=6,color='teal')))
+        fig=go.Figure(go.Scatter3d(x=X,y=Y,z=Z,mode='lines',line=dict(width=8,color=Z,colorscale='Turbo')))
         fig.update_layout(title='3D projectile trajectory',height=420,margin=dict(l=0,r=0,t=40,b=0),scene=dict(aspectmode='data',xaxis_title='East (m)',yaxis_title='North (m)',zaxis_title='Height (m)'))
     else:
         fig=plt.figure(figsize=(6,4)); ax=fig.add_subplot(projection='3d'); ax.plot(X,Y,Z); ax.set(xlabel='East (m)',ylabel='North (m)',zlabel='Height (m)')

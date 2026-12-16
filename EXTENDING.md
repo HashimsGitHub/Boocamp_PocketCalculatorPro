@@ -1,6 +1,6 @@
 # Extend the AI Calculator with your coding agent
 
-This guide is for students who want to add features to the STEM Pocket Lab calculator using an AI coding agent (GitHub Copilot, Claude, ChatGPT and similar). Paste the prompts below into your agent, review what it changes, run the tests and push.
+This guide is for students who want to add features to the HoloCalc 3D calculator using an AI coding agent (GitHub Copilot, Claude, ChatGPT and similar). Paste the prompts below into your agent, review what it changes, run the tests and push.
 
 ## How the app fits together
 

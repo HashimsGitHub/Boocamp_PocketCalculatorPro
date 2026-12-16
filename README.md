@@ -1,100 +1,123 @@
-# STEM Pocket Lab
+<div align="center">
 
-A mobile-first handheld scientific calculator for high-school students. The top half of the device is a dark display that shows results, graphs and colourful 3D visuals; the bottom half is the keypad. Every input is typed on the keypad.
+# HoloCalc 3D
 
-## Features
+### The next-generation AI scientific calculator that fits in your pocket
 
-- **Scientific keypad**: sin/cos/tan, ln/log, √, ^, π, e, Ans, brackets, Deg/Rad. Brackets close automatically and `2π` or `3(4+1)` multiply implicitly.
-- **Function keys**: Math (quadratics, linear and simultaneous equations, trig, right triangle, integral, tangent line, mean, regression), Physics (projectile, SUVAT, Ohm's law) and 3D (surface, ripple, saddle, peaks, torus, paraboloid, Gaussian, sphere, cone, cylinder, 3D projectile). Each opens on the display with a live graph.
-- **Keypad-only input**: opening a function lists its inputs. Type a value or an expression (for example `90−30`) and press `=` to confirm and move to the next input. The graph updates while you type, and the last `=` hands the result to `Ans`. Tap an input to select it again.
-- **Interactive 3D**: drag to rotate and pinch to zoom the colourful Plotly surfaces.
-- **Native widgets, minimal CSS, no JavaScript**: every control is a native Streamlit widget. The only custom styling is one CSS block in `keypad.py` (targeting `st-key-<key>` classes) that gives the page its device look.
-- **No backend required**: No database, secrets, account registration, or API keys.
+**Type a number. Watch maths come alive in 3D.**
 
-## Repository layout
+<img src="docs/screenshots/home.png" alt="HoloCalc 3D home screen" width="300">
 
-```text
-app.py                 # Streamlit application (entry point): keypad, display, programs
-keypad.py              # Safe expression evaluator + device CSS
-programs.py            # Function-key definitions (math, physics, 3D)
-calculations.py        # Formula registry and calculation engine
-visualizations.py      # Matplotlib and Plotly figure builders
-requirements.txt       # Pinned dependencies
-README.md              # Setup and deployment
-EXTENDING.md           # Guide for students extending the app with a coding agent
-.gitignore             # Keep caches and secrets out of Git
-.streamlit/config.toml # Forces the black theme regardless of phone light/dark mode
-tests/
-  test_calculations.py # Formula regression and chart tests
-  test_keypad.py       # Expression evaluator and keypad/program flow
-```
+<br><br>
 
-## Run on your own computer
+<a href="https://pocketcalculator.streamlit.app/"><img src="https://img.shields.io/badge/%E2%96%B6%20Try%20it%20now-pocketcalculator.streamlit.app-22d3ee?style=for-the-badge&labelColor=0b1220" alt="Try HoloCalc 3D now"></a>
 
-Use Python **3.12** (the version used for local testing). In VS Code or a terminal, open the folder containing app.py.
+</div>
 
-```bash
-python -m venv .venv
-# Windows PowerShell:
-.venv\Scripts\Activate.ps1
-# Linux / macOS (instead):
-# source .venv/bin/activate
-python -m pip install -r requirements.txt
-python -m streamlit run app.py
-```
+## Put it on your phone in 30 seconds
 
-Open the URL printed in the terminal, normally http://localhost:8501.
+HoloCalc 3D is made to live on your phone's home screen like an app. There's nothing to download from an app store.
 
-## Deploy from GitHub to Streamlit Community Cloud
+<table>
+  <tr>
+    <td align="center" width="200">
+      <img src="docs/screenshots/qr-pocketcalculator.png" alt="QR code for pocketcalculator.streamlit.app" width="170"><br>
+      <sub>Scan with your phone camera</sub>
+</td>
+    <td>
 
-1. Create a GitHub repository named e.g. `stem-pocket-lab`.
-2. Extract the project ZIP. Upload **the files and tests folder at the repository root**, not an extra enclosing folder and not the ZIP itself. Include the hidden `.gitignore` if using Git or GitHub Desktop. The app does not depend on it at runtime.
-3. Commit to your `main` branch.
-4. Go to https://share.streamlit.io, sign in and connect your GitHub account.
-5. Select **Create app** and choose the repository and branch.
-6. Set the main file path to **app.py**. In advanced settings choose Python **3.12**, if available.
-7. Choose an available subdomain and deploy. Streamlit installs the packages from requirements.txt.
-8. Open the resulting HTTPS URL on your phone and test the calculator, interactive plot and static preview.
+**1. Open it.** Scan the QR code, or go to **[pocketcalculator.streamlit.app](https://pocketcalculator.streamlit.app/)** on your phone.
 
-Official deployment documentation:
-- https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy
-- https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/app-dependencies
+**2. Add it to your home screen.**
 
-### Mobile and PWA scope
+- **iPhone / iPad (Safari):** tap the **Share** button <kbd>⬆</kbd> → **Add to Home Screen** → **Add**.
+- **Android (Chrome):** tap the menu <kbd>⋮</kbd> → **Add to Home screen** (or **Install app**) → **Add**.
+- **Samsung Internet:** tap <kbd>☰</kbd> → **Add page to** → **Home screen**.
 
-This version is a responsive, online web application hosted by Streamlit. You can try your mobile browser's Add to Home Screen / Install option (the behaviour depends on browser support). It does **not** ship a custom web app manifest, service worker, offline support or standalone PWA wrapper. A true PWA installation can be added as a separate hosting/wrapper project later without modifying Streamlit's native controls. An internet connection is required for Streamlit calculations.
+**3. Launch it.** Tap the new **HoloCalc 3D** icon on your home screen, just like any other app.
 
-### Mobile testing checklist
+</td>
+  </tr>
+</table>
 
-- Open the app in portrait mode; the display should sit above the keypad and the keys should scroll on their own.
-- Calculate `sin(30)` in Deg mode (expected 0.5) and `1÷0` (expected an error on the display).
-- Open each function key, type its inputs with the keypad and press `=`; check the graph on the display updates.
-- Open each 3D key; drag to rotate and pinch to zoom.
-- Verify there is no horizontal page scrolling on your device.
+> **Tips for the best experience**
+> - Hold your phone **upright (portrait)**; the calculator is designed for it.
+> - You need an **internet connection**, because the maths runs in the cloud.
+> - If the app has been idle for a while it may take a few seconds to wake up. If you see a "wake up" button, tap it and wait.
+> - Light or dark phone mode both work; HoloCalc 3D always uses its own black theme.
 
-## Regression tests
+---
 
-From the repository root:
+## Your calculator just levelled up
 
-```bash
-python -m unittest discover -s tests -v
-```
+Most school calculators show you a number, and that's it. **HoloCalc 3D** shows you *why*.
 
-Tests validate:
-- The expression evaluator (precedence, functions, Deg/Rad, implicit multiplication, errors, rejection of Python syntax).
-- Keypad calculations, `Ans` chaining and error handling.
-- Every function key opens and runs with keypad-only input, including validation and comma-separated lists.
-- All 118 formulas, known answers, invalid inputs and every plot type in the calculation engine.
+It looks and feels like the classic calculator you already know, with chunky keys and a big `=` button. Its screen is a glowing holographic display, though, and it can draw **colourful 3D worlds** right where the digits used to be. Spin them with your finger, zoom in, change a number and watch the whole shape transform.
 
-## For students: extend using AI vibe coding
+It was designed and built with the help of **AI coding agents**, and it's made for **high-school students** like you.
 
-See [EXTENDING.md](EXTENDING.md) for ready-to-paste coding-agent prompts (new 3D shapes, formulas, keys and styling).
+## See it in action
 
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/3d-peaks.png" alt="Peaks 3D surface" width="240"><br><b>Peaks</b><br>mountains made of maths</td>
+    <td align="center"><img src="docs/screenshots/3d-torus.png" alt="Torus" width="240"><br><b>Torus</b><br>a perfect 3D doughnut</td>
+    <td align="center"><img src="docs/screenshots/3d-ripple.png" alt="Ripple surface" width="240"><br><b>Ripple</b><br>a drop hitting water</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/3d-saddle.png" alt="Saddle surface" width="240"><br><b>Saddle</b><br>the famous Pringle shape</td>
+    <td align="center"><img src="docs/screenshots/3d-surf.png" alt="Trigonometric surface" width="240"><br><b>Trig surface</b><br>sin × cos in 3D</td>
+    <td align="center"><img src="docs/screenshots/3d-proj3d.png" alt="3D projectile" width="240"><br><b>3D projectile</b><br>fly a ball through space</td>
+  </tr>
+</table>
 
-1. Add one formula to [calculations.py](/workspaces/Boocamp_PocketCalculatorPro/calculations.py); define its inputs, units, equation, and return value.
-2. Add a known-answer case to [tests/test_calculations.py](/workspaces/Boocamp_PocketCalculatorPro/tests/test_calculations.py) and run the suite.
-3. Give it a plot in [visualizations.py](/workspaces/Boocamp_PocketCalculatorPro/visualizations.py) and register it in the formula's `plot=` field.
-4. Add a function key for it in [programs.py](/workspaces/Boocamp_PocketCalculatorPro/programs.py). Its inputs come from the formula's fields and are typed on the keypad.
-5. Commit and push to GitHub. Keep [app.py](/workspaces/Boocamp_PocketCalculatorPro/app.py) native: use Streamlit widgets for every interactive control, and keep custom CSS confined to `keypad.py`.
+## Why you'll love it
 
-The formulas use simplified high-school scientific models. Check the units and assumptions for each calculation; this is a learning tool, not professional engineering software.
+- **It's a real calculator.** sin, cos, tan, logs, roots, powers, π, `Ans`, and degrees or radians. Everything you need for class.
+- **It shows the answer, not just the number.** Solve a quadratic and see the curve. Launch a projectile and see its flight path, with range and height.
+- **3D at your fingertips.** Twelve stunning 3D and graph keys. Drag to rotate, pinch to zoom.
+- **Just tap and type.** Open a function, type your numbers on the keypad and press `=`. No forms, no menus, no fuss.
+- **Your phone, your calculator.** Made for mobile, and readable in light or dark mode.
+- **Free and private.** No sign-up, no adverts, nothing stored about you.
+
+## Three superpowers, one keypad
+
+<table>
+  <tr>
+    <td align="center" width="33%"><h3>Math</h3>Quadratics, straight lines, simultaneous equations, trig, triangles, integrals, tangents, averages and best-fit lines</td>
+    <td align="center" width="33%"><h3>Physics</h3>Projectile motion, equations of motion (SUVAT) and Ohm's law, each with a live graph</td>
+    <td align="center" width="33%"><h3>3D</h3>Peaks, torus, ripple, saddle, sphere, cone, cylinder, paraboloid, Gaussian and a 3D projectile</td>
+  </tr>
+</table>
+
+<div align="center">
+<img src="docs/screenshots/physics-projectile.png" alt="Projectile motion with live graph" width="280">
+&nbsp;&nbsp;
+<img src="docs/screenshots/function-keys.png" alt="Neon function keys" width="280">
+</div>
+
+## Try this in your first five minutes
+
+1. **Warm up:** type `sin(30)` and press `=`. You should get **0.5**.
+2. **Throw a ball:** tap **Physics**, then **Proj**. Type `30`, press `=`, then type `45` and press `=`. How far does it fly? Now try `60`°. Does it go further or higher?
+3. **Shape shifter:** tap **3D**, then **Ripple**. Type `2` and press `=`. Watch the waves grow. Spin it with your finger.
+4. **Challenge a friend:** which launch angle gives the longest range? Use HoloCalc 3D to prove it.
+
+## Make it your own
+
+HoloCalc 3D is open for students to **remix with AI**. Want a new 3D shape, a colour theme or your favourite physics formula? Ask an AI coding agent to build it for you:
+
+- **[EXTENDING.md](EXTENDING.md):** copy-and-paste prompts for your coding agent, made for students.
+- **[SKILLS.md](SKILLS.md):** the full technical guide for AI coding agents and developers, including how to run and deploy your own copy.
+
+**Live app:** [pocketcalculator.streamlit.app](https://pocketcalculator.streamlit.app/)
+
+---
+
+<div align="center">
+
+**HoloCalc 3D** · Math · Physics · 3D · Built with Python and Streamlit for high-school STEM
+
+<sub>A learning tool that uses simplified school models. Always check your units and assumptions.</sub>
+
+</div>

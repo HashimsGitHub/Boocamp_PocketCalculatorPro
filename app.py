@@ -1,4 +1,4 @@
-"""STEM Pocket Lab — mobile-first Streamlit application.
+"""HoloCalc 3D — next-generation AI scientific calculator (Streamlit, mobile-first).
 
 The UI uses native Streamlit components, without JavaScript, third-party UI
 widgets or hidden/modified Streamlit controls. The only custom styling is the
@@ -21,8 +21,8 @@ from visualizations import (
 )
 
 st.set_page_config(
-    page_title="STEM Pocket Lab",
-    page_icon="⚛️",
+    page_title="HoloCalc 3D · Next-Gen AI Scientific Calculator",
+    page_icon="🧮",
     layout="centered",
     initial_sidebar_state="collapsed",
 )
@@ -74,6 +74,20 @@ def render_figure(factory, key, camera=None, screen=False):
                 config={"responsive": True, "displaylogo": False},
             )
 
+
+APP_NAME = "HoloCalc 3D"
+APP_TAGLINE = "Next-Gen AI Scientific"
+APP_VERSION = "3.0"
+BRAND_HTML = (
+    f'<div class="brand"><span class="brand-name">{APP_NAME}</span>'
+    f'<span class="brand-tag">{APP_TAGLINE}</span></div>'
+)
+FOOTER_HTML = (
+    f'<div class="app-footer"><b>{APP_NAME}</b> v{APP_VERSION} · Math · Physics · 3D'
+    '<br>Built with Python &amp; Streamlit for high-school STEM'
+    '<br>No sign-in · no data stored'
+    '<br><span>Simplified school models: check units and assumptions.</span></div>'
+)
 
 KEYPAD = [
     [("fn-sin", "sin", "sin("), ("fn-cos", "cos", "cos("), ("fn-tan", "tan", "tan("), ("fn-angle", None, None), ("clear", "AC", None)],
@@ -395,6 +409,7 @@ def calculator_page():
     program = state.calc_program
     st.markdown(keypad.DEVICE_CSS, unsafe_allow_html=True)
     with st.container(key="device"):
+        st.markdown(BRAND_HTML, unsafe_allow_html=True)
         screen = st.container(key="lcd-prog" if program else "lcd")
         with st.container(key="keys"):
             panel = st.container(key="panel") if program else None
@@ -417,6 +432,7 @@ def calculator_page():
             program_panel(state)
     with screen:
         render_screen(state, view)
+    st.markdown(FOOTER_HTML, unsafe_allow_html=True)
 
 
 calculator_page()
