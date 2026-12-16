@@ -1,0 +1,230 @@
+"""Handheld-calculator engine and device styling for the Calculator page.
+
+The expression evaluator is separate from the UI so it can be tested without
+Streamlit. Only arithmetic, a few functions and constants are allowed: input is
+parsed with ``ast`` and never passed to ``eval``.
+"""
+import ast
+import math
+import re
+
+TOKEN_RE = re.compile(
+    r"\d+\.?\d*|\.\d+|sin\(|cos\(|tan\(|ln\(|log\(|√\(|π|e|Ans|[+\-−×÷^()]"
+)
+FUNCTION_TOKENS = {"sin(", "cos(", "tan(", "ln(", "log(", "√("}
+VALUE_TOKENS = {"π", "e", "Ans"}
+OPERATOR_TOKENS = {"+", "-", "−", "×", "÷", "^"}
+MAX_EXPONENT = 1000
+
+
+def tokenize(text):
+    return TOKEN_RE.findall(text)
+
+
+def _is_number(token):
+    return token[0].isdigit() or token[0] == "."
+
+
+def _ends_value(token):
+    return _is_number(token) or token in VALUE_TOKENS or token == ")"
+
+
+def _starts_value(token):
+    return _is_number(token) or token in VALUE_TOKENS or token == "(" or token in FUNCTION_TOKENS
+
+
+def to_python(text):
+    """Convert calculator tokens to a Python expression string."""
+    tokens = tokenize(text)
+    if "".join(tokens) != re.sub(r"\s+", "", text):
+        raise ValueError("Unsupported character in expression.")
+    if not tokens:
+        raise ValueError("Enter an expression first.")
+    out, previous, depth = [], None, 0
+    for token in tokens:
+        if previous is not None and _ends_value(previous) and _starts_value(token):
+            out.append("*")
+        if token in FUNCTION_TOKENS:
+            name = {"√(": "sqrt("}.get(token, token)
+            out.append(name)
+            depth += 1
+        elif token == "(":
+            out.append(token)
+            depth += 1
+        elif token == ")":
+            if depth == 0:
+                raise ValueError("Unmatched closing bracket.")
+            out.append(token)
+            depth -= 1
+        elif token == "π":
+            out.append("pi")
+        elif token == "Ans":
+            out.append("ans")
+        else:
+            out.append({"×": "*", "÷": "/", "−": "-", "^": "**"}.get(token, token))
+        previous = token
+    return "".join(out) + ")" * depth
+
+
+def evaluate(text, angle="Deg", ans=0.0):
+    """Evaluate a calculator expression and return a float."""
+    degrees = angle == "Deg"
+    functions = {
+        "sin": lambda x: math.sin(math.radians(x) if degrees else x),
+        "cos": lambda x: math.cos(math.radians(x) if degrees else x),
+        "tan": lambda x: _tan(x, degrees),
+        "ln": _positive(math.log),
+        "log": _positive(math.log10),
+        "sqrt": _sqrt,
+    }
+    names = {"pi": math.pi, "e": math.e, "ans": float(ans)}
+    try:
+        tree = ast.parse(to_python(text), mode="eval")
+    except SyntaxError:
+        raise ValueError("Syntax error.") from None
+    try:
+        value = _eval(tree.body, functions, names)
+    except ZeroDivisionError:
+        raise ValueError("Cannot divide by zero.") from None
+    except OverflowError:
+        raise ValueError("Result is too large.") from None
+    if isinstance(value, complex) or math.isnan(value) or math.isinf(value):
+        raise ValueError("Result is not a real number.")
+    return value
+
+
+def _positive(function):
+    def wrapped(x):
+        if x <= 0:
+            raise ValueError("Logarithm needs a positive value.")
+        return function(x)
+    return wrapped
+
+
+def _sqrt(x):
+    if x < 0:
+        raise ValueError("Square root needs a non-negative value.")
+    return math.sqrt(x)
+
+
+def _tan(x, degrees):
+    radians = math.radians(x) if degrees else x
+    if abs(math.cos(radians)) < 1e-12:
+        raise ValueError("tan is undefined here.")
+    return math.tan(radians)
+
+
+def _eval(node, functions, names):
+    if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)):
+        return float(node.value)
+    if isinstance(node, ast.Name) and node.id in names:
+        return names[node.id]
+    if isinstance(node, ast.UnaryOp) and isinstance(node.op, (ast.USub, ast.UAdd)):
+        value = _eval(node.operand, functions, names)
+        return -value if isinstance(node.op, ast.USub) else value
+    if isinstance(node, ast.BinOp):
+        left = _eval(node.left, functions, names)
+        right = _eval(node.right, functions, names)
+        if isinstance(node.op, ast.Add):
+            return left + right
+        if isinstance(node.op, ast.Sub):
+            return left - right
+        if isinstance(node.op, ast.Mult):
+            return left * right
+        if isinstance(node.op, ast.Div):
+            return left / right
+        if isinstance(node.op, ast.Pow):
+            if abs(right) > MAX_EXPONENT:
+                raise ValueError("Exponent is too large.")
+            return left ** right
+    if (
+        isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Name)
+        and node.func.id in functions
+        and len(node.args) == 1
+        and not node.keywords
+    ):
+        return functions[node.func.id](_eval(node.args[0], functions, names))
+    raise ValueError("Unsupported expression.")
+
+
+def backspace(text):
+    """Remove the last token (a whole function name such as ``sin(``)."""
+    tokens = tokenize(text)
+    if not tokens:
+        return ""
+    last = tokens[-1][:-1] if _is_number(tokens[-1]) else ""
+    return "".join(tokens[:-1]) + last
+
+
+def format_number(value):
+    if value == int(value) and abs(value) < 1e12:
+        return str(int(value))
+    return f"{value:.10g}"
+
+
+# Device styling: targets native widgets through Streamlit's st-key-<key> classes.
+DEVICE_CSS = """
+<style>
+.st-key-device {
+    background: linear-gradient(160deg, #3b3f47 0%, #23262c 100%);
+    border: 1px solid #14161a;
+    border-radius: 28px;
+    padding: 1rem 0.9rem 1.1rem;
+    box-shadow: 0 18px 40px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.12);
+    max-width: 26rem;
+    margin: 0 auto;
+}
+.st-key-device [data-testid="stLayoutWrapper"]:has(> .st-key-lcd) {
+    position: sticky;
+    top: 3.75rem;
+    z-index: 100;
+}
+.st-key-lcd {
+    background: #23262c;
+    padding-bottom: 0.7rem;
+    margin-bottom: 0.2rem;
+    border-radius: 18px;
+}
+.lcd {
+    background: linear-gradient(180deg, #b7c9a8 0%, #a5b995 100%);
+    color: #1b2417;
+    font-family: "Courier New", ui-monospace, monospace;
+    border-radius: 14px;
+    padding: 0.55rem 0.8rem 0.6rem;
+    box-shadow: inset 0 4px 10px rgba(0,0,0,.45), inset 0 -1px 0 rgba(255,255,255,.25);
+    min-height: 5.6rem;
+}
+.lcd-status { font-size: 0.7rem; letter-spacing: .08em; opacity: .7; }
+.lcd-line { display: flex; justify-content: flex-end; overflow: hidden; white-space: nowrap; }
+.lcd-expr { font-size: 1.15rem; min-height: 1.6rem; }
+.lcd-result { font-size: 2rem; font-weight: 700; min-height: 2.6rem; }
+.lcd-error { font-size: 0.95rem; font-weight: 700; min-height: 2.6rem; white-space: normal; text-align: right; }
+
+.st-key-device [data-testid="stHorizontalBlock"] { flex-wrap: nowrap !important; gap: 0.4rem !important; }
+.st-key-device [data-testid="stColumn"] { min-width: 0 !important; width: auto !important; flex: 1 1 0 !important; }
+.st-key-device [data-testid="stVerticalBlock"] { gap: 0.45rem; }
+
+.st-key-device button {
+    height: 3.1rem; width: 100%; padding: 0; border: none; border-radius: 0.7rem;
+    font-weight: 600; transition: transform .04s, box-shadow .04s;
+    box-shadow: 0 4px 0 var(--cap-edge), 0 6px 8px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.35);
+    background: var(--cap); color: var(--cap-text);
+}
+.st-key-device button p { color: var(--cap-text); font-size: 1.05rem; margin: 0; }
+.st-key-device button:hover { filter: brightness(1.08); border: none; color: var(--cap-text); background: var(--cap); }
+.st-key-device button:active, .st-key-device button:focus:active {
+    transform: translateY(3px); box-shadow: 0 1px 0 var(--cap-edge), inset 0 2px 5px rgba(0,0,0,.35);
+    background: var(--cap); color: var(--cap-text);
+}
+.st-key-device button:focus:not(:active), .st-key-device button:focus-visible {
+    border: none; color: var(--cap-text); background: var(--cap); outline: none;
+}
+
+[class*="st-key-num-"] { --cap: #eceef1; --cap-edge: #9aa0a8; --cap-text: #20232a; }
+[class*="st-key-op-"]  { --cap: #f59e0b; --cap-edge: #a66a05; --cap-text: #ffffff; }
+[class*="st-key-fn-"]  { --cap: #6b7280; --cap-edge: #3f444d; --cap-text: #ffffff; }
+.st-key-clear          { --cap: #ef4444; --cap-edge: #991b1b; --cap-text: #ffffff; }
+.st-key-equals         { --cap: #22c55e; --cap-edge: #15803d; --cap-text: #ffffff; }
+</style>
+"""

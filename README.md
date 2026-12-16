@@ -10,7 +10,8 @@ A mobile-first scientific calculator and visualization lab for high-school stude
 - **Eight visualization types**: sine/cosine/tangent, trigonometric surface, paraboloid, Gaussian, sphere, cone, cylinder, and 3D projectile, all interactive.
 - **Full calculator registry**: Switch to "Browse all" mode to explore all 118 formulas with traditional dropdown menus.
 - **Mobile-optimized**: Responsive Streamlit layout (2 columns on desktop → 1 on mobile), no horizontal scrolling.
-- **No custom CSS or JavaScript**: Pure native Streamlit components (st.button, st.container, st.columns, st.number_input, etc.).
+- **Handheld Calculator mode**: a scientific keypad (sin/cos/tan, ln/log, √, π, e, Ans, Deg/Rad) with a recessed LCD that stays pinned while you scroll, and two-tone raised keycaps.
+- **Native widgets, minimal CSS, no JavaScript**: every control is a native Streamlit widget. The only custom styling is one CSS block in `keypad.py` (targeting `st-key-<key>` classes) that gives the Calculator page its device look.
 - **No backend required**: No database, secrets, account registration, or API keys.
 
 ## Repository layout
@@ -18,6 +19,7 @@ A mobile-first scientific calculator and visualization lab for high-school stude
 ```text
 app.py                 # Native Streamlit application (entry point)
 examples.py            # 16 curated examples organized by category
+keypad.py              # Safe expression evaluator + Calculator-page CSS
 calculations.py        # Formula registry and calculation engine
 visualizations.py      # Matplotlib and Plotly figure builders
 requirements.txt       # Pinned dependencies
@@ -26,6 +28,7 @@ README.md              # Setup and deployment
 tests/
   test_calculations.py # Formula regression and chart tests
   test_app.py          # Streamlit AppTest interactions
+  test_keypad.py       # Expression evaluator and keypad flow
 ```
 
 ## Run on your own computer
@@ -97,7 +100,7 @@ Tests validate:
 3. The formula automatically appears in the calculator menu because [app.py](/workspaces/Boocamp_PocketCalculatorPro/app.py) reads the registry.
 4. **Optional**: Add a **curated example** to [examples.py](/workspaces/Boocamp_PocketCalculatorPro/examples.py) so your formula appears in the gallery. Include a meaningful title, subtitle, and input values that show why the formula matters (e.g., "30-60-90 triangle" for right triangle solver).
 5. **Optional**: Add a graph to [visualizations.py](/workspaces/Boocamp_PocketCalculatorPro/visualizations.py) to help explain the concept. Register it in the formula's `plot=` field in [calculations.py](/workspaces/Boocamp_PocketCalculatorPro/calculations.py).
-6. Commit and push to GitHub. Keep [app.py](/workspaces/Boocamp_PocketCalculatorPro/app.py) native: no CSS or HTML overrides, and use Streamlit widgets for every interactive control.
+6. Commit and push to GitHub. Keep [app.py](/workspaces/Boocamp_PocketCalculatorPro/app.py) native: use Streamlit widgets for every interactive control, and keep custom CSS confined to `keypad.py`.
 
 The formulas use simplified high-school scientific models. Check the units and assumptions for each calculation; this is a learning tool, not professional engineering software.
 

@@ -140,7 +140,7 @@ A: Open an example, note the values/graph, go back to gallery, open another. The
 
 ## What's Under the Hood?
 
-- **Frontend**: Streamlit (100% native components, no CSS/JavaScript)
+- **Frontend**: Streamlit (native Streamlit widgets, one CSS block for the Calculator page, no JavaScript)
 - **Math engine**: Python + NumPy + SymPy
 - **Plotting**: Matplotlib (static) + Plotly (interactive 3D)
 - **Hosting**: Streamlit Community Cloud (or your own server)

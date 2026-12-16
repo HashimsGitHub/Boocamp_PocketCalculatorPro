@@ -1,14 +1,18 @@
 """STEM Pocket Lab — mobile-first Streamlit application.
 
-The UI uses native Streamlit components, without custom CSS, JavaScript,
-third-party UI widgets or hidden/modified Streamlit controls.
+The UI uses native Streamlit components, without JavaScript, third-party UI
+widgets or hidden/modified Streamlit controls. The only custom styling is the
+CSS in keypad.py that gives the Calculator page its handheld-device look.
 
 Gallery-first architecture: explore 16 curated examples in a card grid, tap to
 open and modify, with live graph updates and no form-submit step.
 """
+import html
+
 import streamlit as st
 import matplotlib.pyplot as plt
 
+import keypad
 from calculations import registry, calculate, fmt
 from visualizations import (
     PLOT_LOCK, PLOT_OPTIONS, formula_plot, trig_plot, surface, projectile_3d,
@@ -261,6 +265,74 @@ def visualization_page():
         st.error(f"Unable to generate plot: {ex}")
 
 
+KEYPAD = [
+    [("fn-sin", "sin", "sin("), ("fn-cos", "cos", "cos("), ("fn-tan", "tan", "tan("), ("fn-angle", None, None), ("clear", "AC", None)],
+    [("fn-ln", "ln", "ln("), ("fn-log", "log", "log("), ("fn-sqrt", "√", "√("), ("fn-open", "(", "("), ("fn-close", ")", ")")],
+    [("num-7", "7", "7"), ("num-8", "8", "8"), ("num-9", "9", "9"), ("fn-back", "⌫", None), ("op-div", "÷", "÷")],
+    [("num-4", "4", "4"), ("num-5", "5", "5"), ("num-6", "6", "6"), ("fn-pi", "π", "π"), ("op-mul", "×", "×")],
+    [("num-1", "1", "1"), ("num-2", "2", "2"), ("num-3", "3", "3"), ("fn-e", "e", "e"), ("op-sub", "−", "−")],
+    [("num-0", "0", "0"), ("num-dot", ".", "."), ("op-pow", "^", "^"), ("fn-ans", "Ans", "Ans"), ("op-add", "\\+", "+")],
+]
+
+
+def press_key(name, token):
+    """Keypad callback: update the calculator state before the page reruns."""
+    state = st.session_state
+    if name == "clear":
+        state.update(calc_expr="", calc_result="", calc_error="")
+    elif name == "fn-angle":
+        state.calc_angle = "Rad" if state.calc_angle == "Deg" else "Deg"
+    elif name == "fn-back":
+        state.calc_expr = keypad.backspace(state.calc_expr)
+        state.calc_result = state.calc_error = ""
+    elif name == "equals":
+        try:
+            value = keypad.evaluate(state.calc_expr, state.calc_angle, state.calc_ans)
+        except ValueError as ex:
+            state.calc_error, state.calc_result = str(ex), ""
+        else:
+            state.calc_ans = value
+            state.calc_result, state.calc_error = keypad.format_number(value), ""
+    else:
+        if state.calc_result and name.startswith("op-"):
+            state.calc_expr = "Ans"
+        elif state.calc_result:
+            state.calc_expr = ""
+        state.calc_expr += token
+        state.calc_result = state.calc_error = ""
+
+
+def calculator_page():
+    """Handheld-style scientific calculator with a pinned LCD and keycaps."""
+    state = st.session_state
+    for key, default in (("calc_expr", ""), ("calc_result", ""), ("calc_error", ""),
+                         ("calc_ans", 0.0), ("calc_angle", "Deg")):
+        state.setdefault(key, default)
+    st.markdown(keypad.DEVICE_CSS, unsafe_allow_html=True)
+    with st.container(key="device"):
+        with st.container(key="lcd"):
+            expr = html.escape(state.calc_expr) or "0"
+            if state.calc_error:
+                bottom = f'<div class="lcd-line lcd-error">{html.escape(state.calc_error)}</div>'
+            else:
+                bottom = f'<div class="lcd-line lcd-result">{html.escape(state.calc_result)}</div>'
+            st.markdown(
+                f'<div class="lcd"><div class="lcd-status">{state.calc_angle.upper()}</div>'
+                f'<div class="lcd-line lcd-expr">{expr}</div>{bottom}</div>',
+                unsafe_allow_html=True,
+            )
+        for row in KEYPAD:
+            for column, (name, label, token) in zip(st.columns(len(row)), row):
+                if name == "fn-angle":
+                    label = state.calc_angle
+                column.button(
+                    label, key=name, width="stretch",
+                    on_click=press_key, args=(name, token),
+                )
+        st.button("=", key="equals", width="stretch", on_click=press_key, args=("equals", None))
+    st.caption("Tip: brackets close automatically and 2π or 3(4+1) multiply implicitly.")
+
+
 def learning_page():
     """Learn by experimenting: tips and project info."""
     st.subheader("Learn by experimenting")
@@ -285,7 +357,7 @@ st.caption("Scientific calculator & visualizer")
 # Navigation
 mode = st.radio(
     "Choose a section",
-    ["Gallery", "Browse all", "Visualize", "Learn"],
+    ["Gallery", "Calculator", "Browse all", "Visualize", "Learn"],
     horizontal=True,
     label_visibility="collapsed",
     key="main_mode",
@@ -304,6 +376,8 @@ if st.session_state.get("open_calculator"):
     open_calculator_page(example)
 elif mode == "Gallery":
     home_page()
+elif mode == "Calculator":
+    calculator_page()
 elif mode == "Browse all":
     old_calculator_page()
 elif mode == "Visualize":
