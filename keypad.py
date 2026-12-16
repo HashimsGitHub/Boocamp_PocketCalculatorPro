@@ -167,58 +167,88 @@ def format_number(value):
 DEVICE_CSS = """
 <style>
 .st-key-device {
-    background: linear-gradient(160deg, #3b3f47 0%, #23262c 100%);
-    border: 1px solid #14161a;
-    border-radius: 28px;
-    padding: 1rem 0.9rem 1.1rem;
-    box-shadow: 0 18px 40px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.12);
-    max-width: 26rem;
+    background: linear-gradient(160deg, #3b3f47 0%, #1d2025 100%);
+    border: 1px solid #0d0f12;
+    border-radius: 30px;
+    padding: 0.9rem 0.8rem 1.1rem;
+    box-shadow: 0 22px 50px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.14);
+    max-width: 27rem;
     margin: 0 auto;
 }
 .st-key-device [data-testid="stLayoutWrapper"]:has(> .st-key-lcd) {
     position: sticky;
     top: 3.75rem;
     z-index: 100;
+    background: #1f2227;
+    padding-bottom: 0.6rem;
+    border-radius: 20px;
 }
+
+/* The screen: a dark, glossy display with a bezel */
 .st-key-lcd {
-    background: #23262c;
-    padding-bottom: 0.7rem;
-    margin-bottom: 0.2rem;
+    background: radial-gradient(120% 90% at 20% 0%, #101a26 0%, #05070a 60%);
+    border: 3px solid #0b0c0f;
     border-radius: 18px;
+    padding: 0.55rem 0.7rem 0.5rem;
+    gap: 0.35rem;
+    box-shadow: inset 0 0 22px rgba(0,180,255,.12), inset 0 2px 8px rgba(0,0,0,.8), 0 0 0 1px #3a3f48;
+    overflow: hidden;
 }
-.lcd {
-    background: linear-gradient(180deg, #b7c9a8 0%, #a5b995 100%);
-    color: #1b2417;
-    font-family: "Courier New", ui-monospace, monospace;
-    border-radius: 14px;
-    padding: 0.55rem 0.8rem 0.6rem;
-    box-shadow: inset 0 4px 10px rgba(0,0,0,.45), inset 0 -1px 0 rgba(255,255,255,.25);
-    min-height: 5.6rem;
-}
-.lcd-status { font-size: 0.7rem; letter-spacing: .08em; opacity: .7; }
+.lcd { color: #e8f7ff; font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; }
+.lcd-status { font-size: 0.68rem; letter-spacing: .12em; color: #38bdf8; opacity: .85; }
 .lcd-line { display: flex; justify-content: flex-end; overflow: hidden; white-space: nowrap; }
-.lcd-expr { font-size: 1.15rem; min-height: 1.6rem; }
-.lcd-result { font-size: 2rem; font-weight: 700; min-height: 2.6rem; }
-.lcd-error { font-size: 0.95rem; font-weight: 700; min-height: 2.6rem; white-space: normal; text-align: right; }
+.lcd-expr { font-size: 1.05rem; min-height: 1.4rem; color: #9fb4c4; }
+.lcd-result { font-size: 1.9rem; font-weight: 700; min-height: 2.3rem; text-shadow: 0 0 14px rgba(56,189,248,.6); }
+.lcd-error { font-size: 0.9rem; font-weight: 700; min-height: 2.3rem; white-space: normal; text-align: right; color: #fca5a5; }
+.prog { color: #e8f7ff; font-family: ui-monospace, Menlo, Consolas, monospace; border-top: 1px solid rgba(56,189,248,.25); padding-top: 0.35rem; }
+.prog-tag { font-size: 0.68rem; letter-spacing: .1em; text-transform: uppercase; color: #a78bfa; }
+.prog-read { font-size: 0.82rem; line-height: 1.35; }
+.prog-read b { color: #5eead4; text-shadow: 0 0 10px rgba(94,234,212,.5); }
+.prog-sub { font-size: 0.72rem; color: #8aa0b2; }
+.prog-error { font-size: 0.8rem; color: #fca5a5; }
+.st-key-lcd [data-testid="stMarkdownContainer"] { margin-bottom: 0 !important; }
+.st-key-lcd [data-testid="stMarkdownContainer"] p { margin: 0; }
+.st-key-lcd [data-testid="stElementContainer"] { margin: 0; }
+
+/* Program panel: inputs for the open function */
+.st-key-panel {
+    background: #eef0f3;
+    border-radius: 16px;
+    padding: 0.7rem 0.8rem 0.5rem;
+    box-shadow: inset 0 2px 6px rgba(0,0,0,.25);
+}
 
 .st-key-device [data-testid="stHorizontalBlock"] { flex-wrap: nowrap !important; gap: 0.4rem !important; }
 .st-key-device [data-testid="stColumn"] { min-width: 0 !important; width: auto !important; flex: 1 1 0 !important; }
 .st-key-device [data-testid="stVerticalBlock"] { gap: 0.45rem; }
 
-.st-key-device button {
+/* Deck tabs on the dark body */
+.st-key-device [data-baseweb="tab-list"] { gap: 0.2rem; }
+.st-key-device [data-baseweb="tab"] p { color: #aab2bd; font-weight: 600; }
+.st-key-device [data-baseweb="tab"][aria-selected="true"] p { color: #ffffff; }
+
+/* Keycaps (scoped so number-input steppers etc. are untouched) */
+:is([class*="st-key-num-"], [class*="st-key-op-"], [class*="st-key-fn-"], [class*="st-key-prog-"],
+    .st-key-clear, .st-key-equals, .st-key-close-prog) button {
     height: 3.1rem; width: 100%; padding: 0; border: none; border-radius: 0.7rem;
     font-weight: 600; transition: transform .04s, box-shadow .04s;
     box-shadow: 0 4px 0 var(--cap-edge), 0 6px 8px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.35);
     background: var(--cap); color: var(--cap-text);
 }
-.st-key-device button p { color: var(--cap-text); font-size: 1.05rem; margin: 0; }
-.st-key-device button:hover { filter: brightness(1.08); border: none; color: var(--cap-text); background: var(--cap); }
-.st-key-device button:active, .st-key-device button:focus:active {
-    transform: translateY(3px); box-shadow: 0 1px 0 var(--cap-edge), inset 0 2px 5px rgba(0,0,0,.35);
-    background: var(--cap); color: var(--cap-text);
+:is([class*="st-key-num-"], [class*="st-key-op-"], [class*="st-key-fn-"], [class*="st-key-prog-"],
+    .st-key-clear, .st-key-equals, .st-key-close-prog) button p {
+    color: var(--cap-text); font-size: 1rem; margin: 0; white-space: nowrap;
 }
-.st-key-device button:focus:not(:active), .st-key-device button:focus-visible {
+:is([class*="st-key-num-"], [class*="st-key-op-"], [class*="st-key-fn-"], [class*="st-key-prog-"],
+    .st-key-clear, .st-key-equals, .st-key-close-prog) button:is(:hover, :focus:not(:active), :focus-visible) {
     border: none; color: var(--cap-text); background: var(--cap); outline: none;
+}
+:is([class*="st-key-num-"], [class*="st-key-op-"], [class*="st-key-fn-"], [class*="st-key-prog-"],
+    .st-key-clear, .st-key-equals, .st-key-close-prog) button:hover { filter: brightness(1.08); }
+:is([class*="st-key-num-"], [class*="st-key-op-"], [class*="st-key-fn-"], [class*="st-key-prog-"],
+    .st-key-clear, .st-key-equals, .st-key-close-prog) button:active {
+    transform: translateY(3px); box-shadow: 0 1px 0 var(--cap-edge), inset 0 2px 5px rgba(0,0,0,.35);
+    background: var(--cap); color: var(--cap-text); border: none;
 }
 
 [class*="st-key-num-"] { --cap: #eceef1; --cap-edge: #9aa0a8; --cap-text: #20232a; }
@@ -226,5 +256,10 @@ DEVICE_CSS = """
 [class*="st-key-fn-"]  { --cap: #6b7280; --cap-edge: #3f444d; --cap-text: #ffffff; }
 .st-key-clear          { --cap: #ef4444; --cap-edge: #991b1b; --cap-text: #ffffff; }
 .st-key-equals         { --cap: #22c55e; --cap-edge: #15803d; --cap-text: #ffffff; }
+.st-key-close-prog     { --cap: #ef4444; --cap-edge: #991b1b; --cap-text: #ffffff; }
+[class*="st-key-prog-math-"] { --cap: #3b82f6; --cap-edge: #1d4ed8; --cap-text: #ffffff; }
+[class*="st-key-prog-phys-"] { --cap: #8b5cf6; --cap-edge: #5b21b6; --cap-text: #ffffff; }
+[class*="st-key-prog-viz-"]  { --cap: #ec4899; --cap-edge: #9d174d; --cap-text: #ffffff; }
+.st-key-close-prog button { height: 2.2rem; }
 </style>
 """

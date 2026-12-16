@@ -10,7 +10,8 @@ A mobile-first scientific calculator and visualization lab for high-school stude
 - **Eight visualization types**: sine/cosine/tangent, trigonometric surface, paraboloid, Gaussian, sphere, cone, cylinder, and 3D projectile, all interactive.
 - **Full calculator registry**: Switch to "Browse all" mode to explore all 118 formulas with traditional dropdown menus.
 - **Mobile-optimized**: Responsive Streamlit layout (2 columns on desktop → 1 on mobile), no horizontal scrolling.
-- **Handheld Calculator mode**: a scientific keypad (sin/cos/tan, ln/log, √, π, e, Ans, Deg/Rad) with a recessed LCD that stays pinned while you scroll, and two-tone raised keycaps.
+- **Calculator home screen**: opens as a handheld scientific calculator (sin/cos/tan, ln/log, √, π, e, Ans, Deg/Rad). A dark display stays pinned while you scroll and doubles as a screen for live math and physics visuals.
+- **Function keys**: Math (quadratics, trig, calculus, statistics), Physics (projectile, SUVAT, F=ma, Ohm, waves, gas law) and 3D keys (surfaces, sphere, cone, cylinder, 3D projectile). Tap a key, adjust its inputs and watch the screen update; "Use result as Ans" sends the result back to the keypad.
 - **Native widgets, minimal CSS, no JavaScript**: every control is a native Streamlit widget. The only custom styling is one CSS block in `keypad.py` (targeting `st-key-<key>` classes) that gives the Calculator page its device look.
 - **No backend required**: No database, secrets, account registration, or API keys.
 
@@ -20,6 +21,7 @@ A mobile-first scientific calculator and visualization lab for high-school stude
 app.py                 # Native Streamlit application (entry point)
 examples.py            # 16 curated examples organized by category
 keypad.py              # Safe expression evaluator + Calculator-page CSS
+programs.py            # Function-key definitions (math, physics, 3D)
 calculations.py        # Formula registry and calculation engine
 visualizations.py      # Matplotlib and Plotly figure builders
 requirements.txt       # Pinned dependencies

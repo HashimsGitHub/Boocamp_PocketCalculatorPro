@@ -9,7 +9,9 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class TestStreamlit(unittest.TestCase):
     def app(self):
-        return AppTest.from_file(str(ROOT / "app.py"), default_timeout=30).run()
+        at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=30).run()
+        at.radio[0].set_value("Gallery").run()
+        return at
 
     def ok(self, at):
         self.assertFalse(len(at.exception), str(at.exception))

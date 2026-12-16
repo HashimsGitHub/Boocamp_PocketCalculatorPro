@@ -8,11 +8,13 @@ Gallery-first architecture: explore 16 curated examples in a card grid, tap to
 open and modify, with live graph updates and no form-submit step.
 """
 import html
+from contextlib import nullcontext
 
 import streamlit as st
 import matplotlib.pyplot as plt
 
 import keypad
+import programs
 from calculations import registry, calculate, fmt
 from visualizations import (
     PLOT_LOCK, PLOT_OPTIONS, formula_plot, trig_plot, surface, projectile_3d,
@@ -27,10 +29,21 @@ st.set_page_config(
 )
 
 
-def render_figure(factory, key, camera=None):
-    """Render a native chart; close Matplotlib figures after display."""
+SCREEN_BG = "#05070a"
+SCREEN_STYLE = [
+    "dark_background",
+    {"figure.facecolor": SCREEN_BG, "axes.facecolor": SCREEN_BG, "savefig.facecolor": SCREEN_BG},
+]
+
+
+def render_figure(factory, key, camera=None, screen=False):
+    """Render a native chart; close Matplotlib figures after display.
+
+    ``screen=True`` draws a compact dark version for the calculator display.
+    """
     with PLOT_LOCK:
-        fig = factory()
+        with plt.style.context(SCREEN_STYLE) if screen else nullcontext():
+            fig = factory()
         if fig is None:
             return
         if isinstance(fig, plt.Figure):
@@ -39,9 +52,23 @@ def render_figure(factory, key, camera=None):
                     for ax in fig.axes:
                         if hasattr(ax, "view_init"):
                             ax.view_init(elev=camera[0], azim=camera[1])
+                if screen:
+                    fig.set_size_inches(fig.get_figwidth(), min(fig.get_figheight(), 3.4))
                 st.pyplot(fig, width='stretch')
             finally:
                 plt.close(fig)
+        elif screen:
+            fig.update_layout(
+                template="plotly_dark", title=None, height=250,
+                paper_bgcolor=SCREEN_BG, plot_bgcolor=SCREEN_BG,
+                margin=dict(l=0, r=0, t=0, b=0), scene_bgcolor=SCREEN_BG,
+                scene_camera=dict(eye=dict(x=1.6, y=1.6, z=0.9)),
+            )
+            fig.update_traces(showscale=False, selector=dict(type="surface"))
+            st.plotly_chart(
+                fig, width='stretch', height=250, key=key, theme=None,
+                config={"responsive": True, "displaylogo": False},
+            )
         else:
             st.plotly_chart(
                 fig, width='stretch', height=380, key=key,
@@ -302,25 +329,155 @@ def press_key(name, token):
         state.calc_result = state.calc_error = ""
 
 
+def open_program(program):
+    st.session_state.calc_program = program
+
+
+def close_program():
+    st.session_state.calc_program = None
+    st.session_state.calc_prog_value = None
+
+
+def send_to_ans():
+    """Feed the program's headline result into the keypad as Ans."""
+    state = st.session_state
+    if state.calc_prog_value is None:
+        return
+    state.calc_ans = state.calc_prog_value
+    state.calc_expr = "Ans" if state.calc_result else state.calc_expr + "Ans"
+    state.calc_result = state.calc_error = ""
+
+
+def headline_value(result):
+    values = result.values() if isinstance(result, dict) else [result]
+    for value in values:
+        if isinstance(value, (int, float)) and not isinstance(value, bool):
+            return float(value)
+    return None
+
+
+def run_program(program):
+    """Draw the program's inputs in the current container; return what to show on screen."""
+    if program["type"] == "formula":
+        subject, name = program["subject"], program["formula"]
+        spec = registry[subject][name]
+        st.caption(spec["formula"] + (f" — {spec['note']}" if spec["note"] else ""))
+        values = {}
+        for f in spec["fields"]:
+            label = f["label"] + (f" ({f['unit']})" if f["unit"] else "")
+            key = f"prog::{name}::{f['key']}"
+            if f["kind"] == "text":
+                values[f["key"]] = st.text_input(label, value=str(f["default"]), key=key)
+            else:
+                values[f["key"]] = st.number_input(
+                    label, value=float(f["default"]), format="%.10g", key=key)
+        try:
+            info = calculate(subject, name, **values)
+        except (ValueError, TypeError, ArithmeticError) as ex:
+            return {"status": name, "error": str(ex)}
+        return {"status": f"{name}", "info": info,
+                "factory": (lambda: formula_plot(info)) if info["plot"] else None}
+    kind = program["kind"]
+    prefix = f"prog::{kind}"
+    if kind == "3D projectile":
+        speed = st.slider("Launch speed (m/s)", 5, 50, 20, key=f"{prefix}::v")
+        elevation = st.slider("Launch elevation (°)", 5, 85, 45, key=f"{prefix}::a")
+        azimuth = st.slider("Launch azimuth (°)", 0, 360, 35, key=f"{prefix}::z")
+        factory = lambda: projectile_3d(speed, elevation, azimuth)
+        detail = f"{speed} m/s · {elevation}° · azimuth {azimuth}°"
+    else:
+        is_2d = kind == "Sine, cosine and tangent"
+        scale = st.slider("Amplitude" if is_2d else "Scale", 0.2, 3.0, 1.0, 0.2, key=f"{prefix}::s")
+        frequency = 1.0
+        if kind in ("Sine, cosine and tangent", "Trigonometric surface", "Gaussian"):
+            frequency = st.slider(
+                "Shape parameter" if kind == "Gaussian" else "Frequency",
+                0.5, 4.0, 1.0, 0.5, key=f"{prefix}::f")
+        factory = (lambda: trig_plot(scale, frequency)) if is_2d else \
+            (lambda: surface(kind, scale, frequency))
+        detail = f"scale {scale:g}" + (f" · frequency {frequency:g}" if frequency != 1.0 else "")
+    return {"status": kind, "detail": detail, "factory": factory, "visual": True}
+
+
+def render_screen(state, view):
+    """Calculator readout plus, when a program is open, its live visual."""
+    expr = html.escape(state.calc_expr) or "0"
+    if state.calc_error:
+        bottom = f'<div class="lcd-line lcd-error">{html.escape(state.calc_error)}</div>'
+    else:
+        bottom = f'<div class="lcd-line lcd-result">{html.escape(state.calc_result)}</div>'
+    st.markdown(
+        f'<div class="lcd"><div class="lcd-status">{state.calc_angle.upper()}</div>'
+        f'<div class="lcd-line lcd-expr">{expr}</div>{bottom}</div>',
+        unsafe_allow_html=True,
+    )
+    if view is None:
+        return
+    readout = ""
+    if "error" in view:
+        readout = f'<div class="prog-error">{html.escape(view["error"])}</div>'
+    elif "info" in view:
+        info = view["info"]
+        result = info["result"]
+        if isinstance(result, dict):
+            readout = " · ".join(
+                f"{k.replace('_', ' ')} <b>{html.escape(fmt(v))}</b>"
+                for k, v in list(result.items())[:4])
+        else:
+            readout = f"<b>{html.escape(fmt(result))}</b> {html.escape(info['unit'])}"
+        readout += f'<div class="prog-sub">{html.escape(info["substituted"])}</div>'
+    elif "detail" in view:
+        readout = f'<span class="prog-sub">{html.escape(view["detail"])} · drag to rotate</span>'
+    st.markdown(
+        f'<div class="prog"><span class="prog-tag">{html.escape(view["status"])}</span>'
+        f'<div class="prog-read">{readout}</div></div>',
+        unsafe_allow_html=True,
+    )
+    if view.get("factory"):
+        try:
+            render_figure(view["factory"], key="screen_visual", screen=True)
+        except (ValueError, TypeError, ArithmeticError) as ex:
+            st.markdown(f'<div class="prog-error">Graph unavailable: {html.escape(str(ex))}</div>',
+                        unsafe_allow_html=True)
+
+
+def function_deck():
+    """Math / physics / 3D keys that open a program on the screen."""
+    tabs = st.tabs(["Math", "Physics", "3D"])
+    groups = (
+        ("math", programs.MATH_KEYS, "formula"),
+        ("phys", programs.PHYSICS_KEYS, "formula"),
+        ("viz", programs.VISUAL_KEYS, "visual"),
+    )
+    for tab, (group, keys, kind) in zip(tabs, groups):
+        with tab:
+            for start in range(0, len(keys), 4):
+                row = keys[start:start + 4]
+                for column, entry in zip(st.columns(4), row):
+                    if kind == "formula":
+                        key_id, label, subject, formula = entry
+                        program = {"type": "formula", "subject": subject, "formula": formula}
+                    else:
+                        key_id, label, plot_kind = entry
+                        program = {"type": "visual", "kind": plot_kind}
+                    column.button(
+                        label, key=f"prog-{group}-{key_id}", width="stretch",
+                        on_click=open_program, args=(program,),
+                    )
+
+
 def calculator_page():
-    """Handheld-style scientific calculator with a pinned LCD and keycaps."""
+    """Handheld-style scientific calculator whose screen shows live math and 3D visuals."""
     state = st.session_state
     for key, default in (("calc_expr", ""), ("calc_result", ""), ("calc_error", ""),
-                         ("calc_ans", 0.0), ("calc_angle", "Deg")):
+                         ("calc_ans", 0.0), ("calc_angle", "Deg"),
+                         ("calc_program", None), ("calc_prog_value", None)):
         state.setdefault(key, default)
+    program = state.calc_program
     st.markdown(keypad.DEVICE_CSS, unsafe_allow_html=True)
     with st.container(key="device"):
-        with st.container(key="lcd"):
-            expr = html.escape(state.calc_expr) or "0"
-            if state.calc_error:
-                bottom = f'<div class="lcd-line lcd-error">{html.escape(state.calc_error)}</div>'
-            else:
-                bottom = f'<div class="lcd-line lcd-result">{html.escape(state.calc_result)}</div>'
-            st.markdown(
-                f'<div class="lcd"><div class="lcd-status">{state.calc_angle.upper()}</div>'
-                f'<div class="lcd-line lcd-expr">{expr}</div>{bottom}</div>',
-                unsafe_allow_html=True,
-            )
+        screen = st.container(key="lcd")
+        panel = st.container(key="panel") if program else None
         for row in KEYPAD:
             for column, (name, label, token) in zip(st.columns(len(row)), row):
                 if name == "fn-angle":
@@ -330,7 +487,19 @@ def calculator_page():
                     on_click=press_key, args=(name, token),
                 )
         st.button("=", key="equals", width="stretch", on_click=press_key, args=("equals", None))
-    st.caption("Tip: brackets close automatically and 2π or 3(4+1) multiply implicitly.")
+        function_deck()
+    view = None
+    if program:
+        with panel:
+            head, close = st.columns([3, 1])
+            head.markdown(f"**{program.get('formula') or program['kind']}**")
+            close.button("✕", key="close-prog", width="stretch", on_click=close_program)
+            view = run_program(program)
+            state.calc_prog_value = headline_value(view["info"]["result"]) if "info" in view else None
+            if state.calc_prog_value is not None:
+                st.button("Use result as Ans", key="ans-send", on_click=send_to_ans)
+    with screen:
+        render_screen(state, view)
 
 
 def learning_page():
@@ -357,7 +526,7 @@ st.caption("Scientific calculator & visualizer")
 # Navigation
 mode = st.radio(
     "Choose a section",
-    ["Gallery", "Calculator", "Browse all", "Visualize", "Learn"],
+    ["Calculator", "Gallery", "Browse all", "Visualize", "Learn"],
     horizontal=True,
     label_visibility="collapsed",
     key="main_mode",
@@ -374,10 +543,10 @@ if st.session_state.get("open_calculator"):
     # Always show open_calculator view when active, regardless of mode
     example = st.session_state["open_calculator"]
     open_calculator_page(example)
-elif mode == "Gallery":
-    home_page()
 elif mode == "Calculator":
     calculator_page()
+elif mode == "Gallery":
+    home_page()
 elif mode == "Browse all":
     old_calculator_page()
 elif mode == "Visualize":
@@ -385,4 +554,4 @@ elif mode == "Visualize":
 else:  # Learn
     learning_page()
 
-st.caption("v2.0 · High school STEM · Gallery-first")
+st.caption("v2.1 · High school STEM")
