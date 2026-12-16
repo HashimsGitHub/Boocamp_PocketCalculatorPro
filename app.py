@@ -407,7 +407,8 @@ def calculator_page():
                         on_click=press_key, args=(name, token),
                     )
             st.button("=", key="equals", width="stretch", on_click=press_key, args=("equals", None))
-            function_deck()
+            with st.container(key="deck-panel"):
+                function_deck()
     view = None
     if program:
         view = run_program(program, state)

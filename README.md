@@ -22,6 +22,7 @@ visualizations.py      # Matplotlib and Plotly figure builders
 requirements.txt       # Pinned dependencies
 README.md              # Setup and deployment
 .gitignore             # Keep caches and secrets out of Git
+.streamlit/config.toml # Forces the black theme regardless of phone light/dark mode
 tests/
   test_calculations.py # Formula regression and chart tests
   test_keypad.py       # Expression evaluator and keypad/program flow

@@ -166,6 +166,7 @@ def format_number(value):
 # Device styling: targets native widgets through Streamlit's st-key-<key> classes.
 DEVICE_CSS = """
 <style>
+html, body, .stApp, [data-testid="stHeader"] { background: #000000 !important; color-scheme: dark; }
 [data-testid="stMainBlockContainer"] { padding-top: 4rem; padding-bottom: 2rem; }
 .st-key-device {
     background: linear-gradient(160deg, #3b3f47 0%, #1d2025 100%);
@@ -215,7 +216,8 @@ DEVICE_CSS = """
 
 /* Program panel: inputs for the open function */
 .st-key-panel {
-    background: #eef0f3;
+    background: #101317;
+    border: 1px solid #2a2f37;
     border-radius: 16px;
     padding: 0.7rem 0.8rem 0.5rem;
     box-shadow: inset 0 2px 6px rgba(0,0,0,.25);
@@ -225,9 +227,42 @@ DEVICE_CSS = """
 .st-key-device [data-testid="stColumn"] { min-width: 0 !important; width: auto !important; flex: 1 1 0 !important; }
 .st-key-device [data-testid="stVerticalBlock"] { gap: 0.45rem; }
 
-/* Function-key group selector */
-.st-key-deck { margin-top: 0.3rem; }
-.st-key-deck label p { color: #cbd5e1; font-weight: 600; }
+/* Function deck: a dark holographic panel with a faint circuit grid */
+.st-key-deck-panel {
+    margin-top: 0.5rem; padding: 0.75rem 0.6rem 0.8rem; border-radius: 18px;
+    background:
+        radial-gradient(120% 70% at 50% 0%, rgba(56,189,248,.16) 0%, rgba(0,0,0,0) 60%),
+        linear-gradient(rgba(56,189,248,.07) 1px, transparent 1px) 0 0 / 18px 18px,
+        linear-gradient(90deg, rgba(56,189,248,.07) 1px, transparent 1px) 0 0 / 18px 18px,
+        #05080d;
+    border: 1px solid rgba(56,189,248,.28);
+    box-shadow: inset 0 0 24px rgba(56,189,248,.12), 0 0 18px rgba(56,189,248,.10);
+}
+
+/* Group switch: segmented neon pill instead of radio dots */
+.st-key-deck, .st-key-deck [data-testid="stRadio"], .st-key-deck [data-testid="stRadio"] > div { width: 100% !important; }
+.st-key-deck [role="radiogroup"] {
+    display: flex; flex-wrap: nowrap; gap: 0.3rem; width: 100%;
+    padding: 0.25rem; border-radius: 999px;
+    background: rgba(15,23,42,.85); border: 1px solid rgba(148,163,184,.25);
+}
+.st-key-deck [role="radiogroup"] > label {
+    flex: 1 1 0; justify-content: center; margin: 0 !important; padding: 0.35rem 0;
+    border-radius: 999px; cursor: pointer; transition: background .15s, box-shadow .15s;
+}
+.st-key-deck [role="radiogroup"] > label > div:first-child { display: none; }
+.st-key-deck [role="radiogroup"] > label > div:last-child { padding: 0; margin: 0; }
+.st-key-deck [role="radiogroup"] > label p {
+    color: #94a3b8; font: 600 0.78rem ui-monospace, Menlo, Consolas, monospace;
+    letter-spacing: .14em; text-transform: uppercase; margin: 0; white-space: nowrap;
+}
+.st-key-deck [role="radiogroup"] > label:has(input:checked) {
+    background: linear-gradient(90deg, rgba(34,211,238,.25), rgba(168,85,247,.25));
+    box-shadow: inset 0 0 0 1px rgba(125,211,252,.7), 0 0 14px rgba(56,189,248,.45);
+}
+.st-key-deck [role="radiogroup"] > label:has(input:checked) p {
+    color: #e0f7ff; text-shadow: 0 0 8px rgba(125,211,252,.9);
+}
 
 /* Keycaps (scoped so number-input steppers etc. are untouched) */
 :is([class*="st-key-num-"], [class*="st-key-op-"], [class*="st-key-fn-"], [class*="st-key-prog-"],
@@ -263,13 +298,57 @@ DEVICE_CSS = """
 [class*="st-key-prog-phys-"] { --cap: #8b5cf6; --cap-edge: #5b21b6; --cap-text: #ffffff; }
 [class*="st-key-prog-viz-"]  { --cap: #ec4899; --cap-edge: #9d174d; --cap-text: #ffffff; }
 .st-key-close-prog button { height: 2rem; border-radius: 0.5rem; }
+
+/* Function keys: neon glass instead of plastic keycaps */
+[class*="st-key-prog-math-"] { --glow: 34, 211, 238;  --ink: 207, 250, 254; }
+[class*="st-key-prog-phys-"] { --glow: 168, 85, 247;  --ink: 237, 233, 254; }
+[class*="st-key-prog-viz-"]  { --glow: 244, 63, 194;  --ink: 253, 232, 247; }
+.st-key-deck-panel [class*="st-key-prog-"] button {
+    position: relative; overflow: hidden; height: 2.9rem; border-radius: 0.75rem;
+    background:
+        linear-gradient(160deg, rgba(var(--glow), .22) 0%, rgba(var(--glow), .04) 45%, rgba(2,6,12,.92) 100%);
+    border: 1px solid rgba(var(--glow), .6);
+    box-shadow: 0 0 10px rgba(var(--glow), .30), inset 0 0 12px rgba(var(--glow), .14),
+                inset 0 1px 0 rgba(255,255,255,.12);
+    transition: transform .08s, box-shadow .15s, border-color .15s;
+}
+.st-key-deck-panel [class*="st-key-prog-"] button::before {
+    content: ""; position: absolute; left: 12%; right: 12%; top: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(var(--glow), 1), transparent);
+}
+.st-key-deck-panel [class*="st-key-prog-"] button::after {
+    content: ""; position: absolute; top: 0; bottom: 0; width: 40%; left: -60%;
+    background: linear-gradient(100deg, transparent, rgba(255,255,255,.18), transparent);
+    transform: skewX(-20deg); transition: left .45s ease;
+}
+.st-key-deck-panel [class*="st-key-prog-"] button p {
+    color: rgb(var(--ink)); font: 600 0.86rem ui-monospace, Menlo, Consolas, monospace;
+    letter-spacing: .03em; text-shadow: 0 0 6px rgba(var(--glow), .9), 0 0 14px rgba(var(--glow), .5);
+}
+.st-key-deck-panel [class*="st-key-prog-"] button:is(:hover, :focus:not(:active), :focus-visible) {
+    background:
+        linear-gradient(160deg, rgba(var(--glow), .30) 0%, rgba(var(--glow), .06) 45%, rgba(2,6,12,.92) 100%);
+    border: 1px solid rgba(var(--glow), .9); filter: none;
+    box-shadow: 0 0 16px rgba(var(--glow), .55), inset 0 0 14px rgba(var(--glow), .22);
+}
+.st-key-deck-panel [class*="st-key-prog-"] button:hover::after { left: 120%; }
+.st-key-deck-panel [class*="st-key-prog-"] button:active {
+    transform: scale(.96);
+    background: rgba(var(--glow), .35); border: 1px solid rgba(var(--glow), 1);
+    box-shadow: 0 0 22px rgba(var(--glow), .8), inset 0 0 18px rgba(var(--glow), .45);
+}
 [class*="st-key-field-"] button {
     min-height: 2.4rem; height: auto; padding: 0.3rem 0.7rem; border-radius: 0.6rem;
-    border: 1px solid #c3c9d2; background: #ffffff; color: #20232a; justify-content: flex-start;
+    border: 1px solid #334155; background: #1e232b; color: #f1f5f9; justify-content: flex-start;
 }
-[class*="st-key-field-"] button p { font-size: 0.9rem; text-align: left; }
-[class*="st-key-field-on-"] button { border: 2px solid #0ea5e9; background: #e0f2fe; }
+[class*="st-key-field-"] button:is(:hover, :focus, :active) { background: #1e232b; color: #f1f5f9; border-color: #475569; }
+[class*="st-key-field-"] button p { font-size: 0.9rem; text-align: left; color: #f1f5f9; }
+[class*="st-key-field-on-"] button, [class*="st-key-field-on-"] button:is(:hover, :focus, :active) {
+    border: 2px solid #38bdf8; background: #0c2a3d;
+}
 .lcd-bad { color: #fca5a5; text-shadow: none; font-size: 0.8rem !important; }
+.st-key-panel, .st-key-panel p, .st-key-panel strong { color: #f1f5f9; }
+.st-key-panel [data-testid="stCaptionContainer"], .st-key-panel [data-testid="stCaptionContainer"] p { color: #94a3b8; }
 .st-key-panel [data-testid="stColumn"]:first-child { flex: 1 1 0 !important; }
 .st-key-panel [data-testid="stColumn"]:last-child { flex: 0 0 3rem !important; }
 </style>

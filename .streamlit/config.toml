@@ -1,0 +1,7 @@
+# Force one dark theme so the app looks the same whatever the phone's light/dark setting.
+[theme]
+base = "dark"
+backgroundColor = "#000000"
+secondaryBackgroundColor = "#14161a"
+textColor = "#f1f5f9"
+primaryColor = "#38bdf8"
