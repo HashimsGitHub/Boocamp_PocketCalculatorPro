@@ -59,7 +59,7 @@ def render_figure(factory, key, camera=None, screen=False):
                 plt.close(fig)
         elif screen:
             fig.update_layout(
-                template="plotly_dark", title=None, height=250,
+                template="plotly_dark", title=None, height=None,
                 paper_bgcolor=SCREEN_BG, plot_bgcolor=SCREEN_BG,
                 margin=dict(l=0, r=0, t=0, b=0), scene_bgcolor=SCREEN_BG,
                 scene_camera=dict(eye=dict(x=1.6, y=1.6, z=0.9)),
@@ -402,15 +402,23 @@ def run_program(program):
 def render_screen(state, view):
     """Calculator readout plus, when a program is open, its live visual."""
     expr = html.escape(state.calc_expr) or "0"
-    if state.calc_error:
-        bottom = f'<div class="lcd-line lcd-error">{html.escape(state.calc_error)}</div>'
+    if view is not None:
+        shown = html.escape(state.calc_error or (f"= {state.calc_result}" if state.calc_result else ""))
+        st.markdown(
+            f'<div class="lcd compact"><span class="lcd-status">{state.calc_angle.upper()}</span>'
+            f'<span class="lcd-expr">{expr}</span><span class="lcd-result">{shown}</span></div>',
+            unsafe_allow_html=True,
+        )
     else:
-        bottom = f'<div class="lcd-line lcd-result">{html.escape(state.calc_result)}</div>'
-    st.markdown(
-        f'<div class="lcd"><div class="lcd-status">{state.calc_angle.upper()}</div>'
-        f'<div class="lcd-line lcd-expr">{expr}</div>{bottom}</div>',
-        unsafe_allow_html=True,
-    )
+        if state.calc_error:
+            bottom = f'<div class="lcd-line lcd-error">{html.escape(state.calc_error)}</div>'
+        else:
+            bottom = f'<div class="lcd-line lcd-result">{html.escape(state.calc_result)}</div>'
+        st.markdown(
+            f'<div class="lcd"><div class="lcd-status">{state.calc_angle.upper()}</div>'
+            f'<div class="lcd-line lcd-expr">{expr}</div>{bottom}</div>',
+            unsafe_allow_html=True,
+        )
     if view is None:
         return
     readout = ""
@@ -476,22 +484,23 @@ def calculator_page():
     program = state.calc_program
     st.markdown(keypad.DEVICE_CSS, unsafe_allow_html=True)
     with st.container(key="device"):
-        screen = st.container(key="lcd")
-        panel = st.container(key="panel") if program else None
-        for row in KEYPAD:
-            for column, (name, label, token) in zip(st.columns(len(row)), row):
-                if name == "fn-angle":
-                    label = state.calc_angle
-                column.button(
-                    label, key=name, width="stretch",
-                    on_click=press_key, args=(name, token),
-                )
-        st.button("=", key="equals", width="stretch", on_click=press_key, args=("equals", None))
-        function_deck()
+        screen = st.container(key="lcd-prog" if program else "lcd")
+        with st.container(key="keys"):
+            panel = st.container(key="panel") if program else None
+            for row in KEYPAD:
+                for column, (name, label, token) in zip(st.columns(len(row)), row):
+                    if name == "fn-angle":
+                        label = state.calc_angle
+                    column.button(
+                        label, key=name, width="stretch",
+                        on_click=press_key, args=(name, token),
+                    )
+            st.button("=", key="equals", width="stretch", on_click=press_key, args=("equals", None))
+            function_deck()
     view = None
     if program:
         with panel:
-            head, close = st.columns([3, 1])
+            head, close = st.columns([5, 1])
             head.markdown(f"**{program.get('formula') or program['kind']}**")
             close.button("✕", key="close-prog", width="stretch", on_click=close_program)
             view = run_program(program)
@@ -520,23 +529,19 @@ def learning_page():
 
 
 # Main app layout
-st.title("STEM Pocket Lab")
-st.caption("Scientific calculator & visualizer")
-
-# Navigation
-mode = st.radio(
-    "Choose a section",
-    ["Calculator", "Gallery", "Browse all", "Visualize", "Learn"],
-    horizontal=True,
-    label_visibility="collapsed",
-    key="main_mode",
-)
+SECTIONS = ["Calculator", "Gallery", "Browse all", "Visualize", "Learn"]
+mode = st.session_state.get("section", "Calculator")
+last_mode = st.session_state.get("last_mode")
 
 # Reset session state when mode changes
-if st.session_state.get("last_mode") != mode:
+if last_mode != mode:
     st.session_state.pop("last_calculation", None)
     st.session_state.pop("open_calculator", None)
     st.session_state["last_mode"] = mode
+
+if mode != "Calculator":
+    st.title("STEM Pocket Lab")
+    st.caption("Scientific calculator & visualizer")
 
 # Route based on mode and open_calculator state
 if st.session_state.get("open_calculator"):
@@ -554,4 +559,14 @@ elif mode == "Visualize":
 else:  # Learn
     learning_page()
 
-st.caption("v2.1 · High school STEM")
+# Section switcher: tucked away so the home screen looks like a calculator
+with st.expander("More sections", expanded=mode != "Calculator"):
+    st.radio(
+        "Choose a section",
+        SECTIONS,
+        index=SECTIONS.index(mode),
+        horizontal=True,
+        label_visibility="collapsed",
+        key="section_picker",
+        on_change=lambda: st.session_state.update(section=st.session_state.section_picker),
+    )

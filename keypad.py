@@ -166,49 +166,61 @@ def format_number(value):
 # Device styling: targets native widgets through Streamlit's st-key-<key> classes.
 DEVICE_CSS = """
 <style>
+[data-testid="stMainBlockContainer"] { padding-top: 4rem; padding-bottom: 2rem; }
 .st-key-device {
     background: linear-gradient(160deg, #3b3f47 0%, #1d2025 100%);
     border: 1px solid #0d0f12;
     border-radius: 30px;
-    padding: 0.9rem 0.8rem 1.1rem;
+    padding: 0.8rem 0.7rem 0.8rem;
     box-shadow: 0 22px 50px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.14);
     max-width: 27rem;
     margin: 0 auto;
+    flex: 0 0 auto !important;
+    height: calc(100dvh - 7rem) !important;
+    min-height: 28rem;
+    display: flex !important; flex-direction: column !important; gap: 0.6rem !important; overflow: hidden;
 }
-.st-key-device [data-testid="stLayoutWrapper"]:has(> .st-key-lcd) {
-    position: sticky;
-    top: 3.75rem;
-    z-index: 100;
-    background: #1f2227;
-    padding-bottom: 0.6rem;
-    border-radius: 20px;
+/* Top half: the screen. Bottom half: keys that scroll on their own. */
+.st-key-device [data-testid="stLayoutWrapper"]:has(> [class*="st-key-lcd"]) { flex: 0 0 auto; }
+.st-key-device [data-testid="stLayoutWrapper"]:has(> .st-key-keys) {
+    flex: 1 1 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+    padding: 0.2rem 0.1rem 0.4rem; scrollbar-width: none;
 }
+.st-key-device [data-testid="stLayoutWrapper"]:has(> .st-key-keys)::-webkit-scrollbar { display: none; }
 
 /* The screen: a dark, glossy display with a bezel */
-.st-key-lcd {
+[class*="st-key-lcd"] {
     background: radial-gradient(120% 90% at 20% 0%, #101a26 0%, #05070a 60%);
     border: 3px solid #0b0c0f;
     border-radius: 18px;
-    padding: 0.55rem 0.7rem 0.5rem;
-    gap: 0.35rem;
+    padding: 0.5rem 0.7rem 0.5rem;
+    gap: 0.3rem;
     box-shadow: inset 0 0 22px rgba(0,180,255,.12), inset 0 2px 8px rgba(0,0,0,.8), 0 0 0 1px #3a3f48;
     overflow: hidden;
 }
+.st-key-lcd-prog { height: 45dvh; min-height: 15rem; }
 .lcd { color: #e8f7ff; font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; }
+.lcd.compact { display: flex; gap: 0.6rem; align-items: baseline; white-space: nowrap; overflow: hidden; }
+.lcd.compact .lcd-expr { flex: 1; text-align: right; font-size: 0.95rem; min-height: 0; overflow: hidden; }
+.lcd.compact .lcd-result { font-size: 1.05rem; min-height: 0; }
 .lcd-status { font-size: 0.68rem; letter-spacing: .12em; color: #38bdf8; opacity: .85; }
 .lcd-line { display: flex; justify-content: flex-end; overflow: hidden; white-space: nowrap; }
 .lcd-expr { font-size: 1.05rem; min-height: 1.4rem; color: #9fb4c4; }
 .lcd-result { font-size: 1.9rem; font-weight: 700; min-height: 2.3rem; text-shadow: 0 0 14px rgba(56,189,248,.6); }
 .lcd-error { font-size: 0.9rem; font-weight: 700; min-height: 2.3rem; white-space: normal; text-align: right; color: #fca5a5; }
-.prog { color: #e8f7ff; font-family: ui-monospace, Menlo, Consolas, monospace; border-top: 1px solid rgba(56,189,248,.25); padding-top: 0.35rem; }
-.prog-tag { font-size: 0.68rem; letter-spacing: .1em; text-transform: uppercase; color: #a78bfa; }
-.prog-read { font-size: 0.82rem; line-height: 1.35; }
+.prog { color: #e8f7ff; font-family: ui-monospace, Menlo, Consolas, monospace; border-top: 1px solid rgba(56,189,248,.25); padding-top: 0.3rem; }
+.prog-tag { font-size: 0.66rem; letter-spacing: .1em; text-transform: uppercase; color: #a78bfa; }
+.prog-read { font-size: 0.78rem; line-height: 1.3; }
 .prog-read b { color: #5eead4; text-shadow: 0 0 10px rgba(94,234,212,.5); }
-.prog-sub { font-size: 0.72rem; color: #8aa0b2; }
+.prog-sub { font-size: 0.68rem; color: #8aa0b2; }
 .prog-error { font-size: 0.8rem; color: #fca5a5; }
-.st-key-lcd [data-testid="stMarkdownContainer"] { margin-bottom: 0 !important; }
-.st-key-lcd [data-testid="stMarkdownContainer"] p { margin: 0; }
-.st-key-lcd [data-testid="stElementContainer"] { margin: 0; }
+[class*="st-key-lcd"] [data-testid="stMarkdownContainer"] { margin-bottom: 0 !important; }
+[class*="st-key-lcd"] [data-testid="stMarkdownContainer"] p { margin: 0; }
+[class*="st-key-lcd"] [data-testid="stElementContainer"] { margin: 0; }
+/* Visuals fill what is left of the screen */
+.st-key-lcd-prog [data-testid="stPlotlyChart"] { height: calc(45dvh - 9.5rem) !important; min-height: 8rem; }
+.st-key-lcd-prog [data-testid="stImage"] { text-align: center; }
+.st-key-lcd-prog [data-testid="stImage"] img { max-height: calc(45dvh - 9.5rem); width: auto !important; max-width: 100%; object-fit: contain; }
 
 /* Program panel: inputs for the open function */
 .st-key-panel {
@@ -260,6 +272,8 @@ DEVICE_CSS = """
 [class*="st-key-prog-math-"] { --cap: #3b82f6; --cap-edge: #1d4ed8; --cap-text: #ffffff; }
 [class*="st-key-prog-phys-"] { --cap: #8b5cf6; --cap-edge: #5b21b6; --cap-text: #ffffff; }
 [class*="st-key-prog-viz-"]  { --cap: #ec4899; --cap-edge: #9d174d; --cap-text: #ffffff; }
-.st-key-close-prog button { height: 2.2rem; }
+.st-key-close-prog button { height: 2rem; border-radius: 0.5rem; }
+.st-key-panel [data-testid="stColumn"]:first-child { flex: 1 1 0 !important; }
+.st-key-panel [data-testid="stColumn"]:last-child { flex: 0 0 3rem !important; }
 </style>
 """
